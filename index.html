@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dissertation dragon quest</title>
-<meta name="claude:search" content="A single-player quest map for tracking dissertation milestones after the proposal is approved. The player taps each milestone to tame its dragon, which fires off confetti and grows a pet dragon from egg to golden dragon. Dark fantasy storybook look with a winding trail. Steps can be renamed, reordered and added, and progress saves in the browser. Also known as a dissertation progress tracker or milestone board game.">
+<meta name="claude:search" content="A single-player quest map for tracking dissertation milestones after the proposal is approved, from IRB through recruitment, interviews and focus groups, analysis, writing and the defense, with side quests that can happen in parallel. The player taps each milestone to tame its dragon, which fires off confetti and grows a pet dragon from egg to golden dragon. Dark fantasy storybook look with a winding trail. Steps can be renamed, reordered and added, and progress saves in the browser. Each major stage has its own boss dragon in a different size, color and shape. Also known as a dissertation progress tracker or milestone board game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ body{background:var(--night);color:var(--parch);font-family:var(--body);font-siz
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--jade);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:80}
 .wrap{max-width:600px;margin:0 auto;background:linear-gradient(180deg,#06141b 0,#0a222b 30%,#0f3139 70%,#14403f 100%);min-height:100vh;position:relative;overflow:hidden}
 </style>
 </head>
@@ -126,6 +126,79 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,9vw,50px);lin
 .btn:hover{background:rgba(246,196,83,.28)}
 .btn.warn{border-color:#e4573d;color:#ffb3a5}
 </style>
+<style>
+.legend{position:relative;z-index:1;margin:0 8px 10px;font-size:15px;color:#a9c0bb;text-align:center;text-wrap:balance}
+.lg{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.lg.g{background:var(--gold)}.lg.j{background:var(--jade)}
+.plan{position:relative;z-index:1;margin:6px 4px 12px;padding:16px;border-radius:18px;border:2px solid var(--gold);background:#0b2a31;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.plan h2{font-family:var(--display);font-size:26px;margin:0 0 4px;color:var(--gold);line-height:1.1}
+.plan p{margin:0 0 12px;font-size:17px;color:#cfd9cf}
+.plan.compact{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;font-size:17px}
+.plan.compact b{color:var(--gold)}
+.steppers{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.stepper{flex:1;min-width:150px}
+.sl{display:block;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#a9c0bb;margin-bottom:4px}
+.sc{display:flex;align-items:center;border:1.5px solid rgba(246,196,83,.5);border-radius:12px;overflow:hidden;background:rgba(0,0,0,.3)}
+.sc button{width:50px;height:46px;border:0;background:rgba(246,196,83,.14);font-size:24px;cursor:pointer}
+.sc button:hover{background:rgba(246,196,83,.3)}
+.sc output{flex:1;text-align:center;font-family:var(--display);font-size:26px;font-weight:700}
+.plan-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.link{background:none;border:0;color:var(--jade);text-decoration:underline;cursor:pointer;padding:6px 8px;font-weight:700}
+.chap{position:relative;z-index:1;margin:30px 0 8px;display:flex;justify-content:center}
+.chap-in{min-width:240px;padding:10px 24px 12px;border-radius:18px;text-align:center;background:linear-gradient(180deg,#123a43,#0b262d);border:2px solid var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.55)}
+.chap-n{display:block;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#a9c0bb}
+.chap-in h2{font-family:var(--display);font-size:29px;line-height:1.1;margin:0;color:var(--gold)}
+.chap-r{display:block;font-size:17px;font-style:italic;color:#cfd9cf}
+.chap-c{display:inline-block;margin-top:5px;font-size:14px;font-weight:700;letter-spacing:.03em;color:var(--ember)}
+.chap.cdone .chap-in{background:linear-gradient(180deg,#fff0b8,#f6c453);border-color:#fff0b8;box-shadow:0 0 26px rgba(246,196,83,.6)}
+.chap.cdone .chap-in h2,.chap.cdone .chap-r,.chap.cdone .chap-n,.chap.cdone .chap-c{color:var(--ink)}
+.camp{position:relative;z-index:1;margin:14px 4px;padding:12px 14px 6px;border-radius:18px;border:2px dashed rgba(79,209,181,.75);background:#0a2a2f}
+.camp-h{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:6px}
+.camp-h b{font-family:var(--display);font-size:21px;color:var(--jade);line-height:1.15}
+.camp-h span{font-size:14px;font-style:italic;color:#a9c0bb}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(79,209,181,.2)}
+.snode{flex:0 0 auto;width:46px;height:46px;border-radius:50%;border:3px solid var(--jade);background:radial-gradient(circle at 35% 28%,#1d4a52,#0b242c 70%);cursor:pointer;padding:0;display:grid;place-items:center;transition:transform .15s}
+.snode:hover:not(:disabled){transform:scale(1.1)}
+.snode:active:not(:disabled){transform:scale(.92)}
+.snode:disabled{cursor:default}
+.snode svg{width:26px;height:26px}
+.sdone .snode{background:radial-gradient(circle at 35% 28%,#d8fff4,#4fd1b5 55%,#238f7d);border-color:#d8fff4;box-shadow:0 0 16px rgba(79,209,181,.7)}
+.stext{flex:1;min-width:0}
+.st{display:block;font-size:18px;font-weight:500;line-height:1.2}
+.sdone .st{color:#cdeee6}
+.sw{display:block;margin-top:2px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--jade)}
+.addrow2{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 4px 4px}
+.ghost{background:#0b2a31;border:1.5px dashed rgba(246,196,83,.55);color:var(--gold);border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:16px}
+.ghost:hover{background:#17434b}
+.addform{position:relative;z-index:1;margin:12px 4px 4px;padding:12px;border:1.5px solid var(--gold);border-radius:14px;background:#0b2a31;display:flex;flex-direction:column;gap:10px}
+.addform input[type=text]{width:100%;background:rgba(0,0,0,.4);border:1.5px solid rgba(246,196,83,.6);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--parch)}
+.lanes{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px}
+.lanes label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.lanes input{accent-color:var(--gold);width:18px;height:18px}
+.srow .t-edit{margin-bottom:0}
+</style>
+<style>
+.lair{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 4px 4px}
+.bp{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;padding:8px 8px 6px;min-width:96px;border-radius:14px;border:1.5px dashed rgba(246,196,83,.35);background:radial-gradient(circle at 50% 35%,#16424a,#0a232a 75%);color:var(--parch);cursor:default;text-align:center}
+.bart{display:block}
+.bart svg{height:100%;width:auto;display:block;overflow:visible}
+.bp:not(.tamed) .bart svg{filter:brightness(0) opacity(.5)}
+.bn{font-family:var(--display);font-size:16px;line-height:1.1;max-width:120px}
+.bs{font-size:13px;letter-spacing:.03em;color:#a9c0bb}
+.bp.tamed{border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#2a6a6c,#0e343a 75%);box-shadow:0 0 18px rgba(246,196,83,.45);cursor:pointer}
+.bp.tamed .bs{color:var(--gold);font-weight:700;text-transform:uppercase}
+.bp.tamed:hover{transform:translateY(-2px)}
+.boss{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:rgba(3,10,14,.8)}
+.boss[hidden]{display:none}
+.boss-card{width:100%;max-width:390px;padding:16px 18px 20px;border-radius:24px;text-align:center;color:var(--ink);background:radial-gradient(circle at 50% 30%,#fff7d6,#f3e6c8 60%);border:4px solid var(--gold);box-shadow:0 0 70px rgba(246,196,83,.65);animation:bosspop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes bosspop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.boss-art{display:flex;justify-content:center;animation:bob 4.5s ease-in-out infinite}
+.boss-art svg{height:100%;width:auto;overflow:visible}
+.boss-card h2{font-family:var(--display);font-size:30px;line-height:1.1;margin:6px 0 8px;text-wrap:balance}
+.boss-card p{margin:0 0 14px;font-size:19px;color:#4a3320;text-wrap:pretty}
+.boss .btn{color:var(--ink);background:rgba(201,138,18,.28);border-color:#a8700e;font-size:18px;padding:10px 22px}
+.boss .btn:hover{background:rgba(201,138,18,.5)}
+</style>
 <section class="map" id="map" aria-label="Quest map"></section>
 
 <style>
@@ -158,38 +231,90 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,9vw,50px);lin
   <p class="fine">Your progress is saved in this browser on this device. Copy the progress code if you want a backup or want to move to another device.</p>
 </footer>
 </main>
+<div class="boss" id="boss" hidden role="dialog" aria-modal="true" aria-labelledby="bossT"><div class="boss-card"><div class="boss-art" id="bossArt"></div><h2 id="bossT"></h2><p id="bossP"></p><button class="btn" id="bossBtn" type="button">Keep going</button></div></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
 'use strict';
-var KEY='dragonquest.v1';
+var KEY='dragonquest.v2';
 var $=function(s){return document.querySelector(s)};
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function uid(){return Math.random().toString(36).slice(2,9)}
 function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 
-var DEFAULTS=[
- ['Submit the IRB application','The Gatekeeper Dragon stirs.'],
- ['Receive IRB approval','The Gatekeeper bows and lets you pass.'],
- ['Begin recruiting participants','Scout dragons fly out across the realm.'],
- ['Start data collection','The great hunt begins.'],
- ['Finish data collection','The hoard is gathered.'],
- ['Complete the data analysis','You read the ancient runes.'],
- ['Draft the results chapter','The Chronicle of Findings takes shape.'],
- ['Draft the discussion chapter','Meaning rises from the embers.'],
- ['Finish a complete draft','All the pages in one place at last.'],
- ['Send the full draft to your chair','The Elder Dragon reads your scrolls.'],
- ['Finish your chair’s revisions','Scales polished, edges smoothed.'],
- ['Committee approves the defense','The Council of Dragons nods.'],
- ['Schedule the defense','A date is carved in stone.'],
- ['Pass the defense','The great dragon is tamed.'],
- ['Submit the final dissertation','The realm crowns a Doctor.']
-];
-function fresh(){return {name:'',dragon:'',steps:DEFAULTS.map(function(d){return {id:uid(),title:d[0],flavor:d[1],done:null}})}}
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.steps)&&s.steps.length)return s}catch(e){}return fresh()}
+function S(title,flavor,kind){return {id:uid(),title:title,flavor:flavor||'',done:null,kind:kind||''}}
+function interviewStep(n){return S('Interview '+n+' completed','Another story for the hoard.','interview')}
+function focusStep(n){return S('Focus group '+n+' completed','Voices gather around the fire.','focus')}
+function build(ni,nf){
+ var collect=[],i;
+ for(i=1;i<=ni;i++)collect.push(interviewStep(i));
+ for(i=1;i<=nf;i++)collect.push(focusStep(i));
+ return {v:2,name:'',dragon:'',plan:{interviews:ni,focus:nf,set:false},chapters:[
+  {id:'irb',key:'irb',name:'The Gatekeeper',real:'IRB approval',
+   main:[S('IRB proposal ready','Every form signed and sealed.'),S('IRB proposal submitted','Now the Gatekeeper reads in silence.'),S('IRB proposal approved','The gate swings open.')],
+   sideAfter:1,sideLabel:'While the Gatekeeper reviews',
+   side:[S('Review chapter 1','Sharpen the opening spell.'),S('Update the chapter 2 literature review','Fresh scrolls from the library.'),S('Brush up chapter 3, the methods','Make the map match the journey.')]},
+  {id:'recruit',key:'recruit',name:'The Messengers',real:'Recruitment',
+   main:[S('Invitations sent','Messenger dragons take flight.'),S('Informed consent sent','Every traveler knows the terms.'),S('First participants scheduled','Dates glow on the calendar.')],
+   sideAfter:0,sideLabel:'While the replies arrive',side:[]},
+  {id:'collect',key:'collect',name:'The Great Hunt',real:'Data collection',
+   main:collect,sideAfter:0,sideLabel:'While the data comes in',
+   side:[S('Transcribe the completed interviews','Turn voices into scrolls.'),S('Start coding your first transcripts','The first runes appear.'),S('Write your first analysis memos','Catch the ideas while they are warm.')]},
+  {id:'analyze',key:'analyze',name:'Reading the Runes',real:'Analysis',
+   main:[S('Coding complete','Every rune is marked.'),S('Themes developed','Patterns rise from the smoke.'),S('Themes checked against the data','Each claim has its proof.')],
+   sideAfter:0,sideLabel:'While the analysis unfolds',
+   side:[S('Outline chapters 4 and 5','Sketch the shape of the story.'),S('Write the participant description','Introduce your travelers.')]},
+  {id:'write',key:'write',name:'The Chronicle',real:'Writing',
+   main:[S('Chapter 4 drafted','The findings are told.'),S('Chapter 5 drafted','Meaning takes wing.'),S('Chapters 1 to 3 updated to match your study','The whole tale agrees with itself.'),S('Full draft complete','Every page in one place.'),S('Full draft sent to your chair','The Elder Dragon reads your scrolls.')],
+   sideAfter:99,sideLabel:'',side:[]},
+  {id:'defend',key:'defend',name:'The Council',real:'Revisions and defense',
+   main:[S('Chair’s revisions complete','Scales polished, edges smoothed.'),S('Committee approves the defense','The Council of Dragons nods.'),S('Defense scheduled','A date is carved in stone.'),S('Defense passed','The great dragon is tamed.'),S('Final dissertation submitted','The realm crowns a Doctor.')],
+   sideAfter:1,sideLabel:'While you prepare for the big day',
+   side:[S('Build your defense presentation','Lay out the map of your journey.'),S('Practice the defense out loud','Let the words find their wings.')]}
+ ]};
+}
+function allSteps(){var a=[];state.chapters.forEach(function(c){c.main.forEach(function(s){a.push(s)});c.side.forEach(function(s){a.push(s)})});return a}
+function mainSteps(){var a=[];state.chapters.forEach(function(c){c.main.forEach(function(s){a.push(s)})});return a}
+function locate(id){
+ for(var k=0;k<state.chapters.length;k++){
+  var c=state.chapters[k],mi=c.main.findIndex(function(s){return s.id===id});
+  if(mi>-1)return {c:c,lane:'main',arr:c.main,i:mi};
+  var si=c.side.findIndex(function(s){return s.id===id});
+  if(si>-1)return {c:c,lane:'side',arr:c.side,i:si};
+ }
+ return null;
+}
+function chapDone(c){var a=c.main.concat(c.side);return a.length>0&&a.every(function(s){return s.done})}
+function collectCh(){return state.chapters.find(function(c){return c.key==='collect'})}
+function lastIndex(kind){var r=-1;collectCh().main.forEach(function(s,i){if(s.kind===kind)r=i});return r}
+function addKind(kind){
+ var c=collectCh();if(!c)return null;
+ var n=c.main.filter(function(s){return s.kind===kind}).length+1;
+ var s=kind==='interview'?interviewStep(n):focusStep(n);
+ var idx=lastIndex(kind);if(idx<0&&kind==='focus')idx=lastIndex('interview');
+ c.main.splice(idx+1,0,s);return s;
+}
+function removeKind(kind){var arr=collectCh().main;for(var i=arr.length-1;i>=0;i--){if(arr[i].kind===kind&&!arr[i].done){arr.splice(i,1);return true}}return false}
+function recount(){
+ var c=collectCh();if(!c)return;
+ state.plan.interviews=c.main.filter(function(s){return s.kind==='interview'}).length;
+ state.plan.focus=c.main.filter(function(s){return s.kind==='focus'}).length;
+}
+function applyPlan(ni,nf){
+ var note='';
+ [['interview',ni],['focus',nf]].forEach(function(p){
+  var cur=collectCh().main.filter(function(s){return s.kind===p[0]}).length;
+  while(cur<p[1]){addKind(p[0]);cur++}
+  while(cur>p[1]){if(!removeKind(p[0])){note='Steps you already finished stay on your path.';break}cur--}
+ });
+ recount();state.plan.set=true;save();return note;
+}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2&&Array.isArray(s.chapters)&&s.chapters.length)return s}catch(e){}return build(2,1)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-var state=load(), editing=false;
+var state=load(),editing=false,adding=null,planOpen=false,draft={i:0,f:0};
+draft.i=state.plan.interviews;draft.f=state.plan.focus;
+if(!state.plan.set)planOpen=true;
 
 /* ---------- dragons ---------- */
 function eggSVG(){
@@ -253,8 +378,8 @@ function dragonSVG(st){
 }
 
 var STAGES={egg:'Dragon egg',hatchling:'Hatchling',young:'Young dragon',mighty:'Mighty dragon',golden:'Golden dragon'};
-function doneCount(){return state.steps.filter(function(s){return s.done}).length}
-function stageOf(){var n=state.steps.length,d=doneCount();if(!n||d===0)return'egg';if(d>=n)return'golden';var f=d/n;return f<.34?'hatchling':f<.67?'young':'mighty'}
+function doneCount(){return allSteps().filter(function(s){return s.done}).length}
+function stageOf(){var n=allSteps().length,d=doneCount();if(!n||d===0)return'egg';if(d>=n)return'golden';var f=d/n;return f<.34?'hatchling':f<.67?'young':'mighty'}
 function dName(){return (state.dragon||'').trim()||'Ember'}
 function cheerFor(st,d,n){
  if(st==='egg')return 'Your egg is waiting. Tame your first step and see what happens.';
@@ -265,15 +390,96 @@ function cheerFor(st,d,n){
  return 'Wings spread wide. You are well past the hard part.';
 }
 
+/* ---------- boss dragons ---------- */
+function bHead(C,o){
+ var eye=o.eye||'#1b1020',hn;
+ if(o.horns==='four')hn='<path d="M58 44 L 78 12 L 72 48 Z" fill="'+C.h+'"/><path d="M46 43 L 40 12 L 58 42 Z" fill="'+C.h+'"/><path d="M66 52 L 92 38 L 74 58 Z" fill="'+C.h+'"/><path d="M36 50 L 20 30 L 44 46 Z" fill="'+C.h+'"/>';
+ else hn='<path d="M58 44 L 74 18 L 72 48 Z" fill="'+C.h+'"/><path d="M46 43 L 44 18 L 58 42 Z" fill="'+C.h+'"/>';
+ return '<path d="M70 56 L 90 48 L 80 68 Z" fill="'+C.m+'" stroke="'+C.w+'" stroke-width="2" stroke-linejoin="round"/>'+hn+
+  '<ellipse cx="52" cy="62" rx="25" ry="20" fill="'+C.b+'"/><ellipse cx="30" cy="70" rx="19" ry="13" fill="'+C.b+'"/>'+
+  '<path d="M13 75 Q 30 83 48 73" stroke="'+C.d+'" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="17" cy="66" r="2.2" fill="'+C.d+'"/>'+
+  '<circle cx="57" cy="73" r="6" fill="#ff9a8a" opacity=".4"/>'+
+  '<circle cx="52" cy="56" r="7.6" fill="#fff"/><circle cx="50" cy="57" r="4.6" fill="'+eye+'"/><circle cx="48.4" cy="55.2" r="1.7" fill="#fff"/>'+
+  '<path d="M43 48 Q 52 43 61 49" stroke="'+C.d+'" stroke-width="3" fill="none" stroke-linecap="round"/>';
+}
+function bBody(C,o){
+ var fat=o.fat||1,rx=48*fat,ry=36*Math.pow(fat,.7),ws=o.wing||1,sp='';
+ [[96,91],[112,88],[128,91],[144,98],[156,111]].forEach(function(p){sp+='M'+(p[0]-6)+' '+(p[1]+4)+' L'+p[0]+' '+(p[1]-9)+' L'+(p[0]+6)+' '+(p[1]+4)+'Z '});
+ var mk='';
+ if(o.mark==='rune')mk='<g stroke="#f6c453" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M80 134 l7 -8 l7 8 z"/><path d="M104 126 v18 M98 134 h12"/><path d="M122 128 q8 4 0 8 q-8 4 0 8"/></g>';
+ if(o.mark==='plates')mk='<g fill="none" stroke="'+C.d+'" stroke-width="3" stroke-linecap="round"><path d="M76 100 q10 -8 20 0"/><path d="M100 96 q12 -8 24 0"/><path d="M128 100 q10 -6 20 2"/></g><circle cx="84" cy="108" r="9" fill="'+C.m+'" stroke="'+C.d+'" stroke-width="3"/>';
+ if(o.mark==='pages')mk='<g stroke="'+C.d+'" stroke-width="2.4" stroke-linecap="round" opacity=".6"><path d="M80 134 h32"/><path d="M80 141 h26"/><path d="M80 148 h30"/></g>';
+ if(o.mark==='gold')mk='<g stroke="#f6c453" stroke-width="3" stroke-linecap="round" fill="none"><path d="M78 134 q18 6 36 0"/><path d="M76 143 q20 6 40 0"/></g>';
+ return '<g transform="translate(125 100) scale('+ws+') translate(-125 -100)"><path d="M122 102 C 128 62 148 32 176 12 C 174 36 182 48 194 52 C 190 66 198 76 212 80 C 190 86 164 100 140 114 Z" fill="'+C.m+'" stroke="'+C.w+'" stroke-width="3" stroke-linejoin="round"/><path d="M122 102 L176 12 M126 104 L194 52 M130 108 L212 80" stroke="'+C.w+'" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'+
+ '<path d="M148 130 C 190 148 222 138 226 104" stroke="'+C.b+'" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M226 104 L 213 93 L 232 84 L 242 100 Z" fill="'+C.d+'" stroke="'+C.d+'" stroke-width="2" stroke-linejoin="round"/>'+
+ '<path d="'+sp+'" fill="'+C.d+'"/>'+
+ '<ellipse cx="141" cy="156" rx="18" ry="21" fill="'+C.b+'"/><ellipse cx="146" cy="177" rx="20" ry="7" fill="'+C.d+'"/>'+
+ '<ellipse cx="112" cy="125" rx="'+rx+'" ry="'+ry+'" fill="'+C.b+'"/><ellipse cx="96" cy="142" rx="31" ry="19" fill="'+C.bel+'"/>'+mk+
+ '<ellipse cx="84" cy="158" rx="13" ry="19" fill="'+C.b+'"/><ellipse cx="80" cy="177" rx="18" ry="7" fill="'+C.d+'"/>';
+}
+function bDrake(C,o){
+ var hs=o.head||1;
+ return bBody(C,o)+'<path d="M88 108 C 74 96 68 84 62 72" stroke="'+C.b+'" stroke-width="28" fill="none" stroke-linecap="round"/>'+
+ '<g transform="translate(50 62) scale('+hs+') translate(-50 -62)">'+bHead(C,o)+'</g>';
+}
+function bHydra(C,o){
+ var H=function(x,y,fx,s){return '<g transform="translate('+x+' '+y+') scale('+(fx*s)+' '+s+') translate(-50 -62)">'+bHead(C,{horns:'two'})+'</g>'};
+ var nk=function(d){return '<path d="'+d+'" stroke="'+C.b+'" stroke-width="20" fill="none" stroke-linecap="round"/>'};
+ return bBody(C,o)+nk('M96 106 C 76 98 66 86 52 74')+nk('M112 102 C 112 82 110 66 108 46')+nk('M126 106 C 146 98 158 84 170 68')+
+  H(42,66,1,.72)+H(108,36,1,.72)+H(176,62,-1,.72);
+}
+function bSerpent(C,o){
+ var p='M58 86 C 74 124 38 146 88 158 C 146 170 150 118 192 128 C 216 134 224 158 238 146';
+ return '<path d="'+p+'" stroke="'+C.d+'" stroke-width="31" fill="none" stroke-linecap="round" transform="translate(0 3)"/>'+
+ '<path d="'+p+'" stroke="'+C.b+'" stroke-width="26" fill="none" stroke-linecap="round"/>'+
+ '<path d="'+p+'" stroke="'+C.bel+'" stroke-width="10" fill="none" stroke-dasharray="3 7" opacity=".9"/>'+
+ '<path d="'+p+'" stroke="'+C.d+'" stroke-width="8" fill="none" stroke-dasharray="2 14" transform="translate(0 -15)"/>'+
+ '<path d="M236 148 L 250 130 L 254 156 Z" fill="'+C.d+'" stroke="'+C.d+'" stroke-width="2" stroke-linejoin="round"/>'+
+ '<path d="M68 104 L 46 100 L 62 120 Z" fill="'+C.m+'" stroke="'+C.w+'" stroke-width="2" stroke-linejoin="round"/>'+
+ bHead(C,o);
+}
+function bossSVG(b){
+ var C=b.pal,o=b.o||{},inner=b.shape==='serpent'?bSerpent(C,o):b.shape==='hydra'?bHydra(C,o):bDrake(C,o);
+ return '<svg viewBox="-50 0 300 200" role="img" aria-label="'+esc(b.name)+'"><ellipse cx="120" cy="186" rx="86" ry="7" fill="rgba(0,0,0,.35)"/>'+inner+'</svg>';
+}
+function allOf(c){return c.main.concat(c.side)}
+function kindOf(k){return function(c){return c.main.filter(function(s){return s.kind===k})}}
+var BOSSES=[
+ {id:'gate',ch:'irb',name:'The Gatekeeper',size:1.15,shape:'drake',pal:{b:'#7d5bd6',d:'#4b32a0',bel:'#e3d6ff',w:'#2f2070',m:'#6a45c9',h:'#f2e9ff'},o:{fat:1.2,head:1.08,wing:.85,horns:'four',mark:'plates'},steps:function(c){return c.main},
+  line:'The Gatekeeper lowers its great head and lets you pass. Your IRB journey is complete.'},
+ {id:'scholar',ch:'irb',name:'The Library Wyrm',size:.65,shape:'drake',pal:{b:'#3d79d9',d:'#264b9c',bel:'#e0eaff',w:'#223f86',m:'#6f9cef',h:'#ffffff'},o:{fat:.85,wing:.8,mark:'pages'},steps:function(c){return c.side},
+  line:'The Library Wyrm curls up beside you. Chapters 1 to 3 are ready for the road ahead.'},
+ {id:'messenger',ch:'recruit',name:'The Messenger Drake',size:.55,shape:'drake',pal:{b:'#46b3ec',d:'#1f72b0',bel:'#e6f6ff',w:'#1b5a96',m:'#92d4ff',h:'#f4fbff'},o:{fat:.78,wing:1.3},steps:allOf,
+  line:'The Messenger Drake has carried every invitation and brought the replies home.'},
+ {id:'interviews',ch:'collect',name:'The Interview Serpent',size:.95,shape:'serpent',pal:{b:'#5cbc47',d:'#2f7a2a',bel:'#f3f6bd',w:'#2a6a24',m:'#8ad46f',h:'#fffbe0'},o:{},steps:kindOf('interview'),
+  line:'The Interview Serpent has heard every story you set out to gather. All interviews are done.'},
+ {id:'focus',ch:'collect',name:'The Chorus Dragon',size:1.15,shape:'hydra',pal:{b:'#d4509b',d:'#8f2a68',bel:'#ffe3f2',w:'#6c1d4d',m:'#ef8cc3',h:'#fff0f8'},o:{fat:1.05,wing:.8},steps:kindOf('focus'),
+  line:'Three heads, many voices. The Chorus Dragon sings, and every focus group has been heard.'},
+ {id:'transcript',ch:'collect',name:'The Scroll Wyrm',size:.6,shape:'serpent',pal:{b:'#2fb8a5',d:'#17776a',bel:'#e0fff7',w:'#0f5a50',m:'#74dccb',h:'#f0fffb'},o:{},steps:function(c){return c.side},
+  line:'The Scroll Wyrm hands you your transcripts, first codes and memos.'},
+ {id:'runes',ch:'analyze',name:'The Rune Reader',size:.95,shape:'drake',pal:{b:'#3f4fb3',d:'#232f74',bel:'#cdd5ff',w:'#161e55',m:'#6272dc',h:'#e8ebff'},o:{mark:'rune',wing:1},steps:allOf,
+  line:'The Rune Reader lays your findings out in plain light. The analysis is done.'},
+ {id:'chronicle',ch:'write',name:'The Chronicle Dragon',size:1.25,shape:'drake',pal:{b:'#1fa06f',d:'#0f6446',bel:'#d9ffea',w:'#0b4a34',m:'#45cb94',h:'#f0fff7'},o:{wing:1.2,mark:'pages',fat:1.1},steps:function(c){return c.main},
+  line:'The Chronicle Dragon spreads its wings over every page you wrote.'},
+ {id:'council',ch:'defend',name:'The Great Elder',size:1.55,shape:'drake',pal:{b:'#322e42',d:'#15121e',bel:'#c98a12',w:'#4a2438',m:'#6a3a5c',h:'#f6c453'},o:{fat:1.2,head:1.05,wing:1.25,horns:'four',mark:'gold',eye:'#ff7a3d'},steps:allOf,
+  line:'The Great Elder bows its ancient head. The defense is behind you, and the dissertation is done.'}
+];
+function bossById(id){return BOSSES.find(function(b){return b.id===id})}
+function bossList(c){return BOSSES.filter(function(b){return b.ch===c.key}).map(function(b){return {b:b,steps:b.steps(c)}}).filter(function(x){return x.steps.length})}
+function xDone(x){return x.steps.every(function(s){return s.done})}
+function defeatedSet(){var o={};state.chapters.forEach(function(c){bossList(c).forEach(function(x){if(xDone(x))o[x.b.id]=1})});return o}
+function bossTotals(){var t=0,d=0;state.chapters.forEach(function(c){bossList(c).forEach(function(x){t++;if(xDone(x))d++})});return {t:t,d:d}}
+function newBosses(before){var now=defeatedSet();return BOSSES.filter(function(b){return now[b.id]&&!before[b.id]})}
+
 /* ---------- render ---------- */
 function renderHero(){
- var st=stageOf(),n=state.steps.length,d=doneCount(),pct=n?Math.round(d/n*100):0;
+ var st=stageOf(),n=allSteps().length,d=doneCount(),pct=n?Math.round(d/n*100):0;
  var dr=$('#dragon');
  dr.innerHTML=dragonSVG(st);
  dr.className='dragon'+(st==='egg'?' egg-wiggle':'');
  $('#fill').style.width=pct+'%';
  var bar=$('#bar');bar.setAttribute('aria-valuenow',pct);bar.setAttribute('aria-label',d+' of '+n+' steps done');
- $('#count').textContent=d+' of '+n+' dragons tamed';
+ var bt=bossTotals();$('#count').textContent=d+' of '+n+' steps \u00b7 '+bt.d+' of '+bt.t+' great dragons tamed';
  $('#pct').textContent=pct+'%';
  var nm=(state.name||'').trim();
  if(st==='golden'){
@@ -286,36 +492,91 @@ function renderHero(){
  $('#cheer').textContent=cheerFor(st,d,n);
 }
 var CHECK='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 19 L15 26 L29 10" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var SCHECK='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 19 L15 26 L29 10" fill="none" stroke="#06322b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 var FLAG='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M10 32 V6" stroke="#2b1a10" stroke-width="3.5" stroke-linecap="round"/><path d="M10 7 L29 12 L10 19 Z" fill="#e4573d" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 function fmt(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return''}}
-function renderMap(){
- var map=$('#map'),steps=state.steps,next=steps.findIndex(function(s){return !s.done});
- var h='<svg class="trail" id="trail" aria-hidden="true"></svg>';
- h+='<div class="step done start"><div class="node start-node" aria-hidden="true">'+FLAG+'</div><div class="card"><h3>Proposal approved</h3><p>Where the quest begins.</p></div></div>';
- steps.forEach(function(s,i){
-  var cls='step '+(i%2===0?'right':'left')+(s.done?' done':'')+(i===next&&!editing?' next':'')+(i===steps.length-1?' final':'');
+function plural(n,a,b){return n+' '+(n===1?a:b)}
+function stepper(k,label,v){return '<div class="stepper"><span class="sl" id="sl-'+k+'">'+label+'</span><div class="sc"><button type="button" data-act="dec" data-k="'+k+'" aria-label="Fewer '+label.toLowerCase()+'">−</button><output aria-labelledby="sl-'+k+'">'+v+'</output><button type="button" data-act="inc" data-k="'+k+'" aria-label="More '+label.toLowerCase()+'">+</button></div></div>'}
+function planHTML(){
+ var p=state.plan;
+ if(!planOpen){
+  return '<div class="plan compact"><span>Your study: <b>'+plural(p.interviews,'interview','interviews')+'</b> and <b>'+plural(p.focus,'focus group','focus groups')+'</b></span><button class="link" data-act="planopen" type="button">Change</button></div>';
+ }
+ return '<div class="plan"><h2>Plan your data collection</h2><p>How many interviews and focus groups does your study include? Each one becomes its own step on your path. You can change this later, and finished steps always stay.</p><div class="steppers">'+stepper('i','Interviews',draft.i)+stepper('f','Focus groups',draft.f)+'</div><div class="plan-actions"><button class="btn" data-act="planapply" type="button">'+(p.set?'Update my path':'Build my path')+'</button>'+(p.set?'<button class="link" data-act="planclose" type="button">Cancel</button>':'')+'</div></div>';
+}
+var LEGEND='<p class="legend"><span class="lg g"></span>Gold path: one step after another. <span class="lg j"></span>Teal camps: side quests you can tackle in any order, often while you wait.</p>';
+function toolsHTML(s){
+ var loc=locate(s.id);if(!loc)return'';
+ return '<div class="tools"><button type="button" data-act="up" data-id="'+s.id+'" aria-label="Move up"'+(loc.i===0?' disabled':'')+'>↑</button><button type="button" data-act="down" data-id="'+s.id+'" aria-label="Move down"'+(loc.i===loc.arr.length-1?' disabled':'')+'>↓</button><button type="button" class="del" data-act="del" data-id="'+s.id+'" aria-label="Remove step">Remove</button></div>';
+}
+function editHTML(s,label){return '<input class="t-edit" data-id="'+s.id+'" value="'+esc(s.title)+'" maxlength="90" aria-label="'+esc(label)+'">'+toolsHTML(s)}
+function lairHTML(c){
+ var L=bossList(c);if(!L.length)return'';
+ var h='<div class="lair">';
+ L.forEach(function(x){
+  var d=x.steps.filter(function(s){return s.done}).length,ok=d===x.steps.length,b=x.b;
+  var inner='<span class="bart" style="height:'+Math.round(40+b.size*30)+'px">'+bossSVG(b)+'</span><span class="bn">'+esc(b.name)+'</span><span class="bs">'+(ok?'Tamed':d+' of '+x.steps.length+' steps')+'</span>';
+  h+=ok?'<button type="button" class="bp tamed" data-act="boss" data-b="'+b.id+'" aria-label="Replay: '+esc(b.name)+' tamed">'+inner+'</button>':'<div class="bp" title="Finish these steps to tame it">'+inner+'</div>';
+ });
+ return h+'</div>';
+}
+function mainRow(s,gi,isNext,isFinal){
+ var cls='step '+(gi%2===0?'right':'left')+(s.done?' done':'')+(isNext&&!editing?' next':'')+(isFinal?' final':'');
+ var label=(s.done?'Undo: ':'Mark done: ')+s.title;
+ var h='<div class="'+cls+'"><button type="button" class="node" data-act="toggle" data-id="'+s.id+'" aria-pressed="'+(s.done?'true':'false')+'" aria-label="'+esc(label)+'"'+(editing?' disabled':'')+'>'+(s.done?CHECK:(gi+1))+'</button><div class="card">';
+ if(editing){h+=editHTML(s,'Step '+(gi+1)+' name')}
+ else{
+  if(isNext)h+='<span class="tag">Next quest</span>';
+  h+='<h3>'+esc(s.title)+'</h3>';
+  if(s.flavor)h+='<p>'+esc(s.flavor)+'</p>';
+  if(s.done)h+='<span class="when">Tamed '+esc(fmt(s.done))+'</span>';
+ }
+ return h+'</div></div>';
+}
+function sideHTML(c){
+ if(!c.side.length)return'';
+ var h='<div class="camp"><div class="camp-h"><b>'+esc(c.sideLabel||'Side quests')+'</b><span>Any order, any time</span></div>';
+ c.side.forEach(function(s){
   var label=(s.done?'Undo: ':'Mark done: ')+s.title;
-  h+='<div class="step'+cls.slice(4)+'" data-id="'+s.id+'">';
-  h+='<button type="button" class="node" data-act="toggle" data-id="'+s.id+'" aria-pressed="'+(s.done?'true':'false')+'" aria-label="'+esc(label)+'"'+(editing?' disabled':'')+'>'+(s.done?CHECK:(i+1))+'</button>';
-  h+='<div class="card">';
-  if(editing){
-   h+='<input class="t-edit" data-id="'+s.id+'" value="'+esc(s.title)+'" maxlength="80" aria-label="Step '+(i+1)+' name">';
-   h+='<div class="tools"><button type="button" data-act="up" data-id="'+s.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button type="button" data-act="down" data-id="'+s.id+'" aria-label="Move down"'+(i===steps.length-1?' disabled':'')+'>↓</button><button type="button" class="del" data-act="del" data-id="'+s.id+'" aria-label="Remove step">Remove</button></div>';
-  }else{
-   if(i===next)h+='<span class="tag">Next quest</span>';
-   h+='<h3>'+esc(s.title)+'</h3>';
-   h+='<p>'+esc(s.flavor||'A new dragon stirs.')+'</p>';
-   if(s.done)h+='<span class="when">Tamed '+esc(fmt(s.done))+'</span>';
-  }
+  h+='<div class="srow'+(s.done?' sdone':'')+'"><button type="button" class="snode" data-act="toggle" data-id="'+s.id+'" aria-pressed="'+(s.done?'true':'false')+'" aria-label="'+esc(label)+'"'+(editing?' disabled':'')+'>'+(s.done?SCHECK:'')+'</button><div class="stext">';
+  if(editing){h+=editHTML(s,'Side quest name')}
+  else{h+='<span class="st">'+esc(s.title)+'</span>'+(s.done?'<span class="sw">Tamed '+esc(fmt(s.done))+'</span>':'')}
   h+='</div></div>';
  });
- if(editing)h+='<div class="addrow"><input id="addIn" maxlength="80" placeholder="Add your own step, like “Transcribe interviews”" aria-label="New step name"><button type="button" class="btn" id="addBtn">Add</button></div>';
+ return h+'</div>';
+}
+function addHTML(c){
+ if(adding===c.id){
+  return '<div class="addform"><input type="text" id="addIn" maxlength="90" placeholder="Name your step, like “Transcribe interview 3”" aria-label="New step name"><div class="lanes"><label><input type="radio" name="lane" value="main" checked> On the main path</label><label><input type="radio" name="lane" value="side"> Side quest, any order</label></div><div class="plan-actions"><button type="button" class="btn" data-act="addgo" data-ch="'+c.id+'">Add step</button><button type="button" class="link" data-act="addcancel">Cancel</button></div></div>';
+ }
+ var h='<div class="addrow2">';
+ if(c.key==='collect')h+='<button type="button" class="ghost" data-act="kind" data-k="interview">+ Another interview</button><button type="button" class="ghost" data-act="kind" data-k="focus">+ Another focus group</button>';
+ h+='<button type="button" class="ghost" data-act="addopen" data-ch="'+c.id+'">+ Add a step</button></div>';
+ return h;
+}
+function renderMap(){
+ var map=$('#map'),mains=mainSteps(),next=mains.findIndex(function(s){return !s.done});
+ var h='<svg class="trail" id="trail" aria-hidden="true"></svg>'+planHTML()+LEGEND;
+ h+='<div class="step done start"><div class="node start-node" aria-hidden="true">'+FLAG+'</div><div class="card"><h3>Proposal approved</h3><p>Where the quest begins.</p></div></div>';
+ var gi=0,tot=mains.length;
+ state.chapters.forEach(function(c,ci){
+  var all=c.main.concat(c.side),dn=all.filter(function(s){return s.done}).length;
+  h+='<div class="chap'+(chapDone(c)?' cdone':'')+'"><div class="chap-in"><span class="chap-n">Stage '+(ci+1)+' of '+state.chapters.length+'</span><h2>'+esc(c.name)+'</h2><span class="chap-r">'+esc(c.real)+'</span><span class="chap-c">'+dn+' of '+all.length+' tamed</span></div></div>';
+  h+=lairHTML(c);
+  if(!c.main.length)h+=sideHTML(c);
+  c.main.forEach(function(s,i){
+   h+=mainRow(s,gi,gi===next,gi===tot-1);gi++;
+   if(Math.min(c.sideAfter,c.main.length-1)===i)h+=sideHTML(c);
+  });
+  h+=addHTML(c);
+ });
  map.innerHTML=h;
  drawTrail();
+ if(adding){var ai=$('#addIn');if(ai)ai.focus()}
 }
 function drawTrail(){
  var map=$('#map'),svg=$('#trail');if(!svg)return;
- var mr=map.getBoundingClientRect();
+ var mr=map.getBoundingClientRect(),mains=mainSteps();
  var nodes=[].slice.call(map.querySelectorAll('.node'));
  var pts=nodes.map(function(nd){var r=nd.getBoundingClientRect();return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2}});
  svg.setAttribute('viewBox','0 0 '+mr.width+' '+mr.height);
@@ -324,8 +585,8 @@ function drawTrail(){
   var a=pts[i-1],b=pts[i],my=(a.y+b.y)/2;
   var seg='M'+a.x+' '+a.y+' C '+a.x+' '+my+', '+b.x+' '+my+', '+b.x+' '+b.y;
   base+='<path class="tb" d="'+seg+'"/>';
-  var prevDone=i-1===0?true:!!state.steps[i-2].done;
-  if(prevDone&&state.steps[i-1].done)lit+='<path class="tl" d="'+seg+'"/>';
+  var prevDone=i-1===0?true:!!(mains[i-2]&&mains[i-2].done);
+  if(prevDone&&mains[i-1]&&mains[i-1].done)lit+='<path class="tl" d="'+seg+'"/>';
  }
  svg.innerHTML=base+lit;
 }
@@ -378,63 +639,103 @@ function toast(title,msg,ms){
  var t=$('#toast');t.innerHTML='<strong>'+esc(title)+'</strong><span>'+esc(msg)+'</span>';
  t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},ms||4200);
 }
-function fire(){
- var d=$('#dragon');d.classList.remove('fire');void d.offsetWidth;d.classList.add('fire');
+function fire(){var d=$('#dragon');d.classList.remove('fire');void d.offsetWidth;d.classList.add('fire')}
+var bossQ=[],bossEl=null;
+function showBoss(b,extra){
+ var art=$('#bossArt');art.style.height=Math.round(120+b.size*60)+'px';art.innerHTML=bossSVG(b);
+ $('#bossT').textContent=b.name+' tamed!';
+ $('#bossP').textContent=b.line+(extra?' '+extra:'');
+ $('#toast').classList.remove('show');bossEl.hidden=false;$('#bossBtn').focus();
 }
-function celebrate(x,y,step,before,after){
- var n=state.steps.length,d=doneCount();
+function nextBoss(){
+ if(bossQ.length){var q=bossQ.shift();showBoss(q.b,q.extra);rain(70);burst(innerWidth/2,innerHeight*.4,80,13)}
+ else{bossEl.hidden=true}
+}
+function queueBosses(list,extra){bossQ=list.map(function(b,i){return {b:b,extra:i===0?extra:''}});nextBoss()}
+function celebrate(x,y,step,before,after,newB){
+ var n=allSteps().length,d=doneCount(),grew=before!==after,nm=(state.name||'').trim();
  fire();
  if(d>=n){
   burst(x,y,120,15);rain(160);
   for(var k=1;k<9;k++)(function(k){setTimeout(function(){burst(rnd(60,innerWidth-60),rnd(innerHeight*.2,innerHeight*.6),70,13);if(k%2)rain(40)},k*520)})(k);
-  var nm=(state.name||'').trim();
-  toast(nm?'Congratulations, Dr. '+nm+'!':'Congratulations, Doctor!','Every dragon is tamed. '+dName()+' turned to gold for you.',9000);
+  var fin='Congratulations'+(nm?', Dr. '+nm:'')+'! '+dName()+' turned to gold for you.';
+  if(newB.length)queueBosses(newB,fin);else toast(nm?'Congratulations, Dr. '+nm+'!':'Congratulations, Doctor!','Every dragon is tamed. '+dName()+' turned to gold for you.',9000);
   return;
  }
  burst(x,y,80,12);
- if(before!==after){
-  rain(90);
-  var msg=before==='egg'?dName()+' hatched!':dName()+' grew into a '+STAGES[after].toLowerCase()+'!';
-  var dr=$('#dragon');dr.classList.remove('egg-wiggle');dr.classList.add('pop');
-  setTimeout(function(){burst(innerWidth/2,innerHeight*.35,70,12)},320);
-  toast(msg,'You tamed: '+step.title,5200);
+ var gmsg=grew?(before==='egg'?dName()+' hatched!':dName()+' grew into a '+STAGES[after].toLowerCase()+'!'):'';
+ if(grew){var dr=$('#dragon');dr.classList.remove('egg-wiggle');dr.classList.add('pop')}
+ if(newB.length){rain(100);queueBosses(newB,gmsg)}
+ else if(grew){
+  rain(90);setTimeout(function(){burst(innerWidth/2,innerHeight*.35,70,12)},320);
+  toast(gmsg,'You tamed: '+step.title,5200);
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
  }else{
   cheerIx=(cheerIx+1)%CHEERS.length;
-  toast('Dragon tamed!',CHEERS[cheerIx]+' ('+step.title+')',4200);
+  toast('Step done!',CHEERS[cheerIx]+' ('+step.title+')',4200);
  }
 }
 
 /* ---------- interaction ---------- */
+function structureChanged(){recount();save();render()}
 $('#map').addEventListener('click',function(e){
  var b=e.target.closest('[data-act]');if(!b)return;
- var id=b.getAttribute('data-id'),act=b.getAttribute('data-act'),i=state.steps.findIndex(function(s){return s.id===id});
- if(act==='toggle'&&i>-1){
-  var s=state.steps[i];
+ var act=b.getAttribute('data-act'),id=b.getAttribute('data-id'),k=b.getAttribute('data-k'),ch=b.getAttribute('data-ch');
+ var loc=id?locate(id):null;
+ if(act==='toggle'&&loc){
+  var s=loc.arr[loc.i];
   if(s.done){s.done=null;save();render();return}
-  var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,before=stageOf();
-  s.done=new Date().toISOString();save();render();celebrate(x,y,s,before,stageOf());
- }else if(act==='up'&&i>0){state.steps.splice(i-1,0,state.steps.splice(i,1)[0]);save();render()}
- else if(act==='down'&&i<state.steps.length-1){state.steps.splice(i+1,0,state.steps.splice(i,1)[0]);save();render()}
- else if(act==='del'&&i>-1){state.steps.splice(i,1);save();render()}
+  var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,before=stageOf(),bb=defeatedSet();
+  s.done=new Date().toISOString();save();render();
+  celebrate(x,y,s,before,stageOf(),newBosses(bb));
+ }else if(act==='up'&&loc&&loc.i>0){loc.arr.splice(loc.i-1,0,loc.arr.splice(loc.i,1)[0]);save();render()}
+ else if(act==='down'&&loc&&loc.i<loc.arr.length-1){loc.arr.splice(loc.i+1,0,loc.arr.splice(loc.i,1)[0]);save();render()}
+ else if(act==='del'&&loc){loc.arr.splice(loc.i,1);structureChanged()}
+ else if(act==='boss'){var bo=bossById(b.getAttribute('data-b'));if(bo){bossQ=[];showBoss(bo,'');burst(innerWidth/2,innerHeight*.4,70,12)}}
+ else if(act==='planopen'){planOpen=true;draft.i=state.plan.interviews;draft.f=state.plan.focus;renderMap()}
+ else if(act==='planclose'){planOpen=false;renderMap()}
+ else if(act==='inc'||act==='dec'){
+  var key=k==='i'?'i':'f',max=key==='i'?40:15,dlt=act==='inc'?1:-1;
+  draft[key]=Math.max(0,Math.min(max,draft[key]+dlt));renderMap();
+  var again=$('#map [data-act="'+act+'"][data-k="'+k+'"]');if(again)again.focus();
+ }
+ else if(act==='planapply'){
+  var note=applyPlan(draft.i,draft.f);planOpen=false;render();
+  toast('Your path is ready',(note?note+' ':'')+plural(state.plan.interviews,'interview','interviews')+' and '+plural(state.plan.focus,'focus group','focus groups')+' are on the map.',4200);
+ }
+ else if(act==='kind'){
+  var ns=addKind(k);recount();save();render();
+  if(ns)toast('Added: '+ns.title,'A new step is waiting in The Great Hunt.',3200);
+ }
+ else if(act==='addopen'){adding=ch;renderMap()}
+ else if(act==='addcancel'){adding=null;renderMap()}
+ else if(act==='addgo')addStep(ch);
 });
 $('#map').addEventListener('input',function(e){
  if(e.target.classList.contains('t-edit')){
-  var s=state.steps.find(function(x){return x.id===e.target.getAttribute('data-id')});
-  if(s){s.title=e.target.value;save()}
+  var loc=locate(e.target.getAttribute('data-id'));
+  if(loc){loc.arr[loc.i].title=e.target.value;save()}
  }
 });
-$('#map').addEventListener('click',function(e){
- if(e.target.id==='addBtn')addStep();
-});
 $('#map').addEventListener('keydown',function(e){
- if(e.target.id==='addIn'&&e.key==='Enter'){e.preventDefault();addStep()}
+ if(e.target.id==='addIn'){
+  if(e.key==='Enter'){e.preventDefault();var g=$('#map [data-act="addgo"]');if(g)addStep(g.getAttribute('data-ch'))}
+  else if(e.key==='Escape'){adding=null;renderMap()}
+ }
 });
-function addStep(){
- var inp=$('#addIn'),t=inp.value.trim();if(!t){inp.focus();return}
- state.steps.push({id:uid(),title:t,flavor:'A new dragon stirs.',done:null});
- save();render();var i2=$('#addIn');if(i2)i2.focus();
+function addStep(chId){
+ var inp=$('#addIn'),t=inp?inp.value.trim():'';
+ if(!t){if(inp)inp.focus();return}
+ var c=state.chapters.find(function(x){return x.id===chId});if(!c)return;
+ var lane=($('#map input[name=lane]:checked')||{}).value||'main';
+ var s=S(t,'A new dragon stirs.');
+ if(lane==='side'){c.side.push(s);if(!c.sideLabel)c.sideLabel='Side quests'}else c.main.push(s);
+ adding=null;save();render();
 }
+bossEl=$('#boss');
+$('#bossBtn').addEventListener('click',nextBoss);
+bossEl.addEventListener('click',function(e){if(e.target===bossEl)nextBoss()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!bossEl.hidden)nextBoss()});
 $('#dragon').addEventListener('click',function(){
  if(stageOf()==='egg'){var d=$('#dragon');d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');setTimeout(function(){d.classList.add('egg-wiggle')},900);return}
  fire();var r=$('#dragon').getBoundingClientRect();burst(r.left+r.width*.28,r.top+r.height*.4,40,9);
@@ -443,32 +744,35 @@ $('#nm').value=state.name||'';$('#dn').value=state.dragon||'';
 $('#nm').addEventListener('input',function(e){state.name=e.target.value;save();renderHero()});
 $('#dn').addEventListener('input',function(e){state.dragon=e.target.value;save();renderHero()});
 $('#editBtn').addEventListener('click',function(){
- editing=!editing;$('#editBtn').textContent=editing?'Done customizing':'Customize steps';render();
+ editing=!editing;adding=null;$('#editBtn').textContent=editing?'Done customizing':'Customize steps';render();
 });
 var resetT=0;
 $('#resetBtn').addEventListener('click',function(){
  var b=$('#resetBtn');
  if(b.getAttribute('data-arm')){
   clearTimeout(resetT);b.removeAttribute('data-arm');b.textContent='Start over';
-  state.steps.forEach(function(s){s.done=null});save();render();return;
+  allSteps().forEach(function(s){s.done=null});save();render();return;
  }
  b.setAttribute('data-arm','1');b.textContent='Tap again to clear all progress';
  resetT=setTimeout(function(){b.removeAttribute('data-arm');b.textContent='Start over'},4000);
 });
-function code(){return JSON.stringify({name:state.name,dragon:state.dragon,steps:state.steps})}
+function code(){return JSON.stringify(state)}
 $('#copyBtn').addEventListener('click',function(){
  var ta=$('#bk');ta.value=code();ta.focus();ta.select();
  var note=$('#bkNote');
  try{navigator.clipboard.writeText(ta.value).then(function(){note.textContent='Copied. Paste it somewhere safe.'},function(){note.textContent='Select the code above and copy it.'})}
  catch(e){note.textContent='Select the code above and copy it.'}
 });
+function cleanStep(s){return {id:String(s.id||uid()),title:String(s.title||'Untitled step'),flavor:String(s.flavor||''),done:s.done?String(s.done):null,kind:s.kind==='interview'||s.kind==='focus'?s.kind:''}}
 $('#restoreBtn').addEventListener('click',function(){
  var note=$('#bkNote');
  try{
   var o=JSON.parse($('#bk').value);
-  if(!o||!Array.isArray(o.steps)||!o.steps.length)throw new Error('x');
-  state={name:String(o.name||''),dragon:String(o.dragon||''),steps:o.steps.map(function(s){return{id:String(s.id||uid()),title:String(s.title||'Untitled step'),flavor:String(s.flavor||'A new dragon stirs.'),done:s.done?String(s.done):null}})};
-  save();$('#nm').value=state.name;$('#dn').value=state.dragon;render();note.textContent='Progress restored.';
+  if(!o||o.v!==2||!Array.isArray(o.chapters)||!o.chapters.length)throw new Error('x');
+  var chs=o.chapters.map(function(c){return {id:String(c.id||uid()),key:String(c.key||c.id||''),name:String(c.name||'Stage'),real:String(c.real||''),main:(c.main||[]).map(cleanStep),side:(c.side||[]).map(cleanStep),sideAfter:+c.sideAfter||0,sideLabel:String(c.sideLabel||'')}});
+  state={v:2,name:String(o.name||''),dragon:String(o.dragon||''),plan:{interviews:0,focus:0,set:true},chapters:chs};
+  recount();save();draft.i=state.plan.interviews;draft.f=state.plan.focus;planOpen=false;
+  $('#nm').value=state.name;$('#dn').value=state.dragon;render();note.textContent='Progress restored.';
  }catch(e){note.textContent='That code did not look right. Paste the full code and try again.'}
 });
 
