@@ -129,6 +129,7 @@ h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,9vw,50px);lin
 <style>
 .legend{position:relative;z-index:1;margin:0 8px 10px;font-size:15px;color:#a9c0bb;text-align:center;text-wrap:balance}
 .lg{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chip{border:1.5px solid rgba(246,196,83,.5);background:rgba(0,0,0,.3);color:var(--parch);border-radius:20px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:16px}.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--ink)}.warn{font-size:15px!important;color:#ffb98f!important;font-style:italic}
 .lg.g{background:var(--gold)}.lg.j{background:var(--jade)}
 .plan{position:relative;z-index:1;margin:6px 4px 12px;padding:16px;border-radius:18px;border:2px solid var(--gold);background:#0b2a31;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .plan h2{font-family:var(--display);font-size:26px;margin:0 0 4px;color:var(--gold);line-height:1.1}
@@ -246,25 +247,42 @@ function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&am
 function S(title,flavor,kind){return {id:uid(),title:title,flavor:flavor||'',done:null,kind:kind||''}}
 function interviewStep(n){return S('Interview '+n+' completed','Another story for the hoard.','interview')}
 function focusStep(n){return S('Focus group '+n+' completed','Voices gather around the fire.','focus')}
-function build(ni,nf){
- var collect=[],i;
- for(i=1;i<=ni;i++)collect.push(interviewStep(i));
- for(i=1;i<=nf;i++)collect.push(focusStep(i));
- return {v:2,name:'',dragon:'',plan:{interviews:ni,focus:nf,set:false},chapters:[
+function waveStep(n){return S('Reminder '+n+' sent','A gentle nudge goes out.','wave')}
+function recruitBuild(t){
+ var m;
+ if(t==='qual')m=[S('Invitations sent','Messenger dragons take flight.'),S('Informed consent sent','Every traveler knows the terms.'),S('First participants scheduled','Dates glow on the calendar.')];
+ else if(t==='survey')m=[S('Survey instrument finalized','Every question polished.'),S('Pilot test completed','A test flight goes well.'),S('Survey link and consent sent','Messenger dragons take flight.')];
+ else m=[S('Survey instrument finalized','Every question polished.'),S('Pilot test completed','A test flight goes well.'),S('Invitations sent','Messenger dragons take flight.'),S('Informed consent sent','Every traveler knows the terms.'),S('First interviews scheduled','Dates glow on the calendar.')];
+ return {id:'recruit',key:'recruit',name:'The Messengers',real:'Recruitment',main:m,sideAfter:0,sideLabel:'While the replies arrive',side:[]};
+}
+function collectBuild(t,ni,nf,nw){
+ var m=[],i,side;
+ if(t!=='qual'){
+  m.push(S('Survey opened to participants','The survey takes flight.','svopen'));
+  for(i=1;i<=nw;i++)m.push(waveStep(i));
+  m.push(S('Target sample reached','Enough voices to count.','survey'));
+  m.push(S('Survey closed','The gates shut and the numbers rest.','survey'));
+ }
+ if(t!=='survey'){for(i=1;i<=ni;i++)m.push(interviewStep(i));for(i=1;i<=nf;i++)m.push(focusStep(i))}
+ var qs=[S('Transcribe the completed interviews','Turn voices into scrolls.'),S('Start coding your first transcripts','The first runes appear.'),S('Write your first analysis memos','Catch the ideas while they are warm.')];
+ var ss=[S('Check responses for quality as they arrive','Spot trouble early.'),S('Back up the raw data','Two copies, in two places.')];
+ side=t==='qual'?qs:t==='survey'?ss:qs.concat([ss[0]]);
+ return {id:'collect',key:'collect',name:'The Great Hunt',real:'Data collection',main:m,sideAfter:0,sideLabel:'While the data comes in',side:side};
+}
+function analyzeBuild(t){
+ var m;
+ if(t==='qual')m=[S('Coding complete','Every rune is marked.'),S('Themes developed','Patterns rise from the smoke.'),S('Themes checked against the data','Each claim has its proof.')];
+ else if(t==='survey')m=[S('Data cleaned and coded','The ledger is tidy.'),S('Descriptive statistics run','The numbers take shape.'),S('Main analyses run','The big questions get answers.'),S('Tables and figures ready','Results you can show.')];
+ else m=[S('Survey data cleaned and coded','The ledger is tidy.'),S('Statistical analyses run','The numbers speak.'),S('Interview and focus group coding complete','Every rune is marked.'),S('Themes developed','Patterns rise from the smoke.'),S('Quantitative and qualitative findings integrated','Two maps become one.')];
+ return {id:'analyze',key:'analyze',name:'Reading the Runes',real:'Analysis',main:m,sideAfter:0,sideLabel:'While the analysis unfolds',side:[S('Outline chapters 4 and 5','Sketch the shape of the story.'),S(t==='qual'?'Write the participant description':'Write the sample description','Introduce your travelers.')]};
+}
+function build(t,ni,nf,nw){
+ return {v:2,name:'',dragon:'',plan:{template:t,interviews:ni,focus:nf,waves:nw,set:false},chapters:[
   {id:'irb',key:'irb',name:'The Gatekeeper',real:'IRB approval',
    main:[S('IRB proposal ready','Every form signed and sealed.'),S('IRB proposal submitted','Now the Gatekeeper reads in silence.'),S('IRB proposal approved','The gate swings open.')],
    sideAfter:1,sideLabel:'While the Gatekeeper reviews',
    side:[S('Review chapter 1','Sharpen the opening spell.'),S('Update the chapter 2 literature review','Fresh scrolls from the library.'),S('Brush up chapter 3, the methods','Make the map match the journey.')]},
-  {id:'recruit',key:'recruit',name:'The Messengers',real:'Recruitment',
-   main:[S('Invitations sent','Messenger dragons take flight.'),S('Informed consent sent','Every traveler knows the terms.'),S('First participants scheduled','Dates glow on the calendar.')],
-   sideAfter:0,sideLabel:'While the replies arrive',side:[]},
-  {id:'collect',key:'collect',name:'The Great Hunt',real:'Data collection',
-   main:collect,sideAfter:0,sideLabel:'While the data comes in',
-   side:[S('Transcribe the completed interviews','Turn voices into scrolls.'),S('Start coding your first transcripts','The first runes appear.'),S('Write your first analysis memos','Catch the ideas while they are warm.')]},
-  {id:'analyze',key:'analyze',name:'Reading the Runes',real:'Analysis',
-   main:[S('Coding complete','Every rune is marked.'),S('Themes developed','Patterns rise from the smoke.'),S('Themes checked against the data','Each claim has its proof.')],
-   sideAfter:0,sideLabel:'While the analysis unfolds',
-   side:[S('Outline chapters 4 and 5','Sketch the shape of the story.'),S('Write the participant description','Introduce your travelers.')]},
+  recruitBuild(t),collectBuild(t,ni,nf,nw),analyzeBuild(t),
   {id:'write',key:'write',name:'The Chronicle',real:'Writing',
    main:[S('Chapter 4 drafted','The findings are told.'),S('Chapter 5 drafted','Meaning takes wing.'),S('Chapters 1 to 3 updated to match your study','The whole tale agrees with itself.'),S('Full draft complete','Every page in one place.'),S('Full draft sent to your chair','The Elder Dragon reads your scrolls.')],
    sideAfter:99,sideLabel:'',side:[]},
@@ -286,34 +304,56 @@ function locate(id){
  return null;
 }
 function chapDone(c){var a=c.main.concat(c.side);return a.length>0&&a.every(function(s){return s.done})}
+var SV=['svopen','wave','survey'];
 function collectCh(){return state.chapters.find(function(c){return c.key==='collect'})}
-function lastIndex(kind){var r=-1;collectCh().main.forEach(function(s,i){if(s.kind===kind)r=i});return r}
+function lastIndexOf(kinds){var r=-1;collectCh().main.forEach(function(s,i){if(kinds.indexOf(s.kind)>-1)r=i});return r}
 function addKind(kind){
  var c=collectCh();if(!c)return null;
  var n=c.main.filter(function(s){return s.kind===kind}).length+1;
- var s=kind==='interview'?interviewStep(n):focusStep(n);
- var idx=lastIndex(kind);if(idx<0&&kind==='focus')idx=lastIndex('interview');
+ var s=kind==='interview'?interviewStep(n):kind==='focus'?focusStep(n):waveStep(n);
+ var idx=lastIndexOf([kind]);
+ if(idx<0){
+  if(kind==='wave')idx=lastIndexOf(['svopen']);
+  else{if(kind==='focus')idx=lastIndexOf(['interview']);if(idx<0)idx=lastIndexOf(SV)}
+ }
  c.main.splice(idx+1,0,s);return s;
 }
 function removeKind(kind){var arr=collectCh().main;for(var i=arr.length-1;i>=0;i--){if(arr[i].kind===kind&&!arr[i].done){arr.splice(i,1);return true}}return false}
 function recount(){
  var c=collectCh();if(!c)return;
- state.plan.interviews=c.main.filter(function(s){return s.kind==='interview'}).length;
- state.plan.focus=c.main.filter(function(s){return s.kind==='focus'}).length;
+ ['interview','focus','wave'].forEach(function(k){var key=k==='interview'?'interviews':k==='focus'?'focus':'waves';state.plan[key]=c.main.filter(function(s){return s.kind===k}).length});
 }
-function applyPlan(ni,nf){
+var REBUILT=['recruit','collect','analyze'];
+function applyPlan(tpl,ni,nf,nw){
  var note='';
- [['interview',ni],['focus',nf]].forEach(function(p){
-  var cur=collectCh().main.filter(function(s){return s.kind===p[0]}).length;
-  while(cur<p[1]){addKind(p[0]);cur++}
-  while(cur>p[1]){if(!removeKind(p[0])){note='Steps you already finished stay on your path.';break}cur--}
- });
+ if(tpl!==state.plan.template){
+  var old={};
+  state.chapters.forEach(function(c){if(REBUILT.indexOf(c.key)>-1)c.main.concat(c.side).forEach(function(s){if(s.done)old[s.title]=s.done})});
+  var nb=build(tpl,ni,nf,nw);
+  state.chapters=state.chapters.map(function(c){
+   var r=nb.chapters.find(function(x){return x.key===c.key});
+   if(r&&REBUILT.indexOf(c.key)>-1){r.main.concat(r.side).forEach(function(s){if(old[s.title])s.done=old[s.title]});return r}
+   return c;
+  });
+  state.plan.template=tpl;
+ }else{
+  [['interview',ni],['focus',nf],['wave',nw]].forEach(function(p){
+   var cur=collectCh().main.filter(function(s){return s.kind===p[0]}).length;
+   while(cur<p[1]){addKind(p[0]);cur++}
+   while(cur>p[1]){if(!removeKind(p[0])){note='Steps you already finished stay on your path.';break}cur--}
+  });
+ }
  recount();state.plan.set=true;save();return note;
 }
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===2&&Array.isArray(s.chapters)&&s.chapters.length)return s}catch(e){}return build(2,1)}
+function load(){
+ try{var s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&s.v===2&&Array.isArray(s.chapters)&&s.chapters.length){s.plan=s.plan||{};if(!s.plan.template)s.plan.template='qual';if(s.plan.waves==null)s.plan.waves=0;return s}
+ }catch(e){}
+ return build('qual',2,1,0);
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-var state=load(),editing=false,adding=null,planOpen=false,draft={i:0,f:0};
-draft.i=state.plan.interviews;draft.f=state.plan.focus;
+var state=load(),editing=false,adding=null,planOpen=false,draft={t:'qual',i:0,f:0,w:0};
+draft.t=state.plan.template;draft.i=state.plan.interviews;draft.f=state.plan.focus;draft.w=state.plan.waves;
 if(!state.plan.set)planOpen=true;
 
 /* ---------- dragons ---------- */
@@ -409,6 +449,7 @@ function bBody(C,o){
  if(o.mark==='rune')mk='<g stroke="#f6c453" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M80 134 l7 -8 l7 8 z"/><path d="M104 126 v18 M98 134 h12"/><path d="M122 128 q8 4 0 8 q-8 4 0 8"/></g>';
  if(o.mark==='plates')mk='<g fill="none" stroke="'+C.d+'" stroke-width="3" stroke-linecap="round"><path d="M76 100 q10 -8 20 0"/><path d="M100 96 q12 -8 24 0"/><path d="M128 100 q10 -6 20 2"/></g><circle cx="84" cy="108" r="9" fill="'+C.m+'" stroke="'+C.d+'" stroke-width="3"/>';
  if(o.mark==='pages')mk='<g stroke="'+C.d+'" stroke-width="2.4" stroke-linecap="round" opacity=".6"><path d="M80 134 h32"/><path d="M80 141 h26"/><path d="M80 148 h30"/></g>';
+ if(o.mark==='dots')mk='<g stroke="'+C.d+'" stroke-width="3" stroke-linecap="round" opacity=".7"><path d="M80 134 v14 M88 134 v14 M96 134 v14 M104 134 v14 M76 144 l32 -6"/></g>';
  if(o.mark==='gold')mk='<g stroke="#f6c453" stroke-width="3" stroke-linecap="round" fill="none"><path d="M78 134 q18 6 36 0"/><path d="M76 143 q20 6 40 0"/></g>';
  return '<g transform="translate(125 100) scale('+ws+') translate(-125 -100)"><path d="M122 102 C 128 62 148 32 176 12 C 174 36 182 48 194 52 C 190 66 198 76 212 80 C 190 86 164 100 140 114 Z" fill="'+C.m+'" stroke="'+C.w+'" stroke-width="3" stroke-linejoin="round"/><path d="M122 102 L176 12 M126 104 L194 52 M130 108 L212 80" stroke="'+C.w+'" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'+
  '<path d="M148 130 C 190 148 222 138 226 104" stroke="'+C.b+'" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M226 104 L 213 93 L 232 84 L 242 100 Z" fill="'+C.d+'" stroke="'+C.d+'" stroke-width="2" stroke-linejoin="round"/>'+
@@ -457,6 +498,8 @@ var BOSSES=[
   line:'Three heads, many voices. The Chorus Dragon sings, and every focus group has been heard.'},
  {id:'transcript',ch:'collect',name:'The Scroll Wyrm',size:.6,shape:'serpent',pal:{b:'#2fb8a5',d:'#17776a',bel:'#e0fff7',w:'#0f5a50',m:'#74dccb',h:'#f0fffb'},o:{},steps:function(c){return c.side},
   line:'The Scroll Wyrm hands you your transcripts, first codes and memos.'},
+ {id:'survey',ch:'collect',name:'The Tally Dragon',size:.85,shape:'drake',pal:{b:'#b5c23a',d:'#6e7a14',bel:'#f6f8c8',w:'#55610d',m:'#d6e06a',h:'#fffde0'},o:{mark:'dots',fat:.95,wing:.9},steps:function(c){return c.main.filter(function(s){return s.kind==='svopen'||s.kind==='wave'||s.kind==='survey'})},
+  line:'The Tally Dragon has counted every response. Your survey is complete.'},
  {id:'runes',ch:'analyze',name:'The Rune Reader',size:.95,shape:'drake',pal:{b:'#3f4fb3',d:'#232f74',bel:'#cdd5ff',w:'#161e55',m:'#6272dc',h:'#e8ebff'},o:{mark:'rune',wing:1},steps:allOf,
   line:'The Rune Reader lays your findings out in plain light. The analysis is done.'},
  {id:'chronicle',ch:'write',name:'The Chronicle Dragon',size:1.25,shape:'drake',pal:{b:'#1fa06f',d:'#0f6446',bel:'#d9ffea',w:'#0b4a34',m:'#45cb94',h:'#f0fff7'},o:{wing:1.2,mark:'pages',fat:1.1},steps:function(c){return c.main},
@@ -497,12 +540,24 @@ var FLAG='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M10 32 V6" stroke
 function fmt(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return''}}
 function plural(n,a,b){return n+' '+(n===1?a:b)}
 function stepper(k,label,v){return '<div class="stepper"><span class="sl" id="sl-'+k+'">'+label+'</span><div class="sc"><button type="button" data-act="dec" data-k="'+k+'" aria-label="Fewer '+label.toLowerCase()+'">−</button><output aria-labelledby="sl-'+k+'">'+v+'</output><button type="button" data-act="inc" data-k="'+k+'" aria-label="More '+label.toLowerCase()+'">+</button></div></div>'}
+var TPL=[['qual','Interviews and focus groups'],['survey','Survey'],['mixed','Mixed methods']];
+function planSummary(p){
+ var a=[];
+ if(p.template!=='qual')a.push('a survey'+(p.waves?' with '+plural(p.waves,'reminder wave','reminder waves'):''));
+ if(p.template!=='survey'){a.push(plural(p.interviews,'interview','interviews'));a.push(plural(p.focus,'focus group','focus groups'))}
+ return a.join(', ');
+}
 function planHTML(){
  var p=state.plan;
  if(!planOpen){
-  return '<div class="plan compact"><span>Your study: <b>'+plural(p.interviews,'interview','interviews')+'</b> and <b>'+plural(p.focus,'focus group','focus groups')+'</b></span><button class="link" data-act="planopen" type="button">Change</button></div>';
+  return '<div class="plan compact"><span>Your study: <b>'+esc(planSummary(p))+'</b></span><button class="link" data-act="planopen" type="button">Change</button></div>';
  }
- return '<div class="plan"><h2>Plan your data collection</h2><p>How many interviews and focus groups does your study include? Each one becomes its own step on your path. You can change this later, and finished steps always stay.</p><div class="steppers">'+stepper('i','Interviews',draft.i)+stepper('f','Focus groups',draft.f)+'</div><div class="plan-actions"><button class="btn" data-act="planapply" type="button">'+(p.set?'Update my path':'Build my path')+'</button>'+(p.set?'<button class="link" data-act="planclose" type="button">Cancel</button>':'')+'</div></div>';
+ var chips='';TPL.forEach(function(x){chips+='<button type="button" class="chip" data-act="tpl" data-k="'+x[0]+'" aria-pressed="'+(draft.t===x[0]?'true':'false')+'">'+x[1]+'</button>'});
+ var st='';
+ if(draft.t!=='survey')st+=stepper('i','Interviews',draft.i)+stepper('f','Focus groups',draft.f);
+ if(draft.t!=='qual')st+=stepper('w','Reminder waves',draft.w);
+ var warn=(p.set&&draft.t!==p.template)?'<p class="warn">Switching rebuilds recruitment, data collection and analysis. Steps with the same name keep their progress, and steps you added yourself in those stages are replaced.</p>':'';
+ return '<div class="plan"><h2>Plan your study</h2><p>Choose how you collect data. Each interview, focus group and survey reminder becomes its own step. You can change this later, and finished steps stay.</p><div class="chips" role="group" aria-label="Study design">'+chips+'</div><div class="steppers">'+st+'</div>'+warn+'<div class="plan-actions"><button class="btn" data-act="planapply" type="button">'+(p.set?'Update my path':'Build my path')+'</button>'+(p.set?'<button class="link" data-act="planclose" type="button">Cancel</button>':'')+'</div></div>';
 }
 var LEGEND='<p class="legend"><span class="lg g"></span>Gold path: one step after another. <span class="lg j"></span>Teal camps: side quests you can tackle in any order, often while you wait.</p>';
 function toolsHTML(s){
@@ -550,7 +605,7 @@ function addHTML(c){
   return '<div class="addform"><input type="text" id="addIn" maxlength="90" placeholder="Name your step, like “Transcribe interview 3”" aria-label="New step name"><div class="lanes"><label><input type="radio" name="lane" value="main" checked> On the main path</label><label><input type="radio" name="lane" value="side"> Side quest, any order</label></div><div class="plan-actions"><button type="button" class="btn" data-act="addgo" data-ch="'+c.id+'">Add step</button><button type="button" class="link" data-act="addcancel">Cancel</button></div></div>';
  }
  var h='<div class="addrow2">';
- if(c.key==='collect')h+='<button type="button" class="ghost" data-act="kind" data-k="interview">+ Another interview</button><button type="button" class="ghost" data-act="kind" data-k="focus">+ Another focus group</button>';
+ if(c.key==='collect'){var tp=state.plan.template;if(tp!=='survey')h+='<button type="button" class="ghost" data-act="kind" data-k="interview">+ Another interview</button><button type="button" class="ghost" data-act="kind" data-k="focus">+ Another focus group</button>';if(tp!=='qual')h+='<button type="button" class="ghost" data-act="kind" data-k="wave">+ Another reminder</button>'}
  h+='<button type="button" class="ghost" data-act="addopen" data-ch="'+c.id+'">+ Add a step</button></div>';
  return h;
 }
@@ -692,16 +747,24 @@ $('#map').addEventListener('click',function(e){
  else if(act==='down'&&loc&&loc.i<loc.arr.length-1){loc.arr.splice(loc.i+1,0,loc.arr.splice(loc.i,1)[0]);save();render()}
  else if(act==='del'&&loc){loc.arr.splice(loc.i,1);structureChanged()}
  else if(act==='boss'){var bo=bossById(b.getAttribute('data-b'));if(bo){bossQ=[];showBoss(bo,'');burst(innerWidth/2,innerHeight*.4,70,12)}}
- else if(act==='planopen'){planOpen=true;draft.i=state.plan.interviews;draft.f=state.plan.focus;renderMap()}
+ else if(act==='planopen'){planOpen=true;draft.t=state.plan.template;draft.i=state.plan.interviews;draft.f=state.plan.focus;draft.w=state.plan.waves;renderMap()}
  else if(act==='planclose'){planOpen=false;renderMap()}
+ else if(act==='tpl'){
+  draft.t=k;
+  if(k===state.plan.template){draft.i=state.plan.interviews;draft.f=state.plan.focus;draft.w=state.plan.waves}
+  else if(k==='qual'){draft.i=2;draft.f=1;draft.w=0}
+  else if(k==='survey'){draft.i=0;draft.f=0;draft.w=2}
+  else{draft.i=2;draft.f=1;draft.w=2}
+  renderMap();var tb=$('#map [data-act="tpl"][data-k="'+k+'"]');if(tb)tb.focus();
+ }
  else if(act==='inc'||act==='dec'){
-  var key=k==='i'?'i':'f',max=key==='i'?40:15,dlt=act==='inc'?1:-1;
-  draft[key]=Math.max(0,Math.min(max,draft[key]+dlt));renderMap();
+  var mx={i:40,f:15,w:8}[k],dl=act==='inc'?1:-1;
+  draft[k]=Math.max(0,Math.min(mx,draft[k]+dl));renderMap();
   var again=$('#map [data-act="'+act+'"][data-k="'+k+'"]');if(again)again.focus();
  }
  else if(act==='planapply'){
-  var note=applyPlan(draft.i,draft.f);planOpen=false;render();
-  toast('Your path is ready',(note?note+' ':'')+plural(state.plan.interviews,'interview','interviews')+' and '+plural(state.plan.focus,'focus group','focus groups')+' are on the map.',4200);
+  var note=applyPlan(draft.t,draft.t==='survey'?0:draft.i,draft.t==='survey'?0:draft.f,draft.t==='qual'?0:draft.w);planOpen=false;render();
+  toast('Your path is ready',(note?note+' ':'')+'Your study: '+planSummary(state.plan)+'.',4200);
  }
  else if(act==='kind'){
   var ns=addKind(k);recount();save();render();
@@ -763,15 +826,15 @@ $('#copyBtn').addEventListener('click',function(){
  try{navigator.clipboard.writeText(ta.value).then(function(){note.textContent='Copied. Paste it somewhere safe.'},function(){note.textContent='Select the code above and copy it.'})}
  catch(e){note.textContent='Select the code above and copy it.'}
 });
-function cleanStep(s){return {id:String(s.id||uid()),title:String(s.title||'Untitled step'),flavor:String(s.flavor||''),done:s.done?String(s.done):null,kind:s.kind==='interview'||s.kind==='focus'?s.kind:''}}
+function cleanStep(s){return {id:String(s.id||uid()),title:String(s.title||'Untitled step'),flavor:String(s.flavor||''),done:s.done?String(s.done):null,kind:['interview','focus','wave','svopen','survey'].indexOf(s.kind)>-1?s.kind:''}}
 $('#restoreBtn').addEventListener('click',function(){
  var note=$('#bkNote');
  try{
   var o=JSON.parse($('#bk').value);
   if(!o||o.v!==2||!Array.isArray(o.chapters)||!o.chapters.length)throw new Error('x');
   var chs=o.chapters.map(function(c){return {id:String(c.id||uid()),key:String(c.key||c.id||''),name:String(c.name||'Stage'),real:String(c.real||''),main:(c.main||[]).map(cleanStep),side:(c.side||[]).map(cleanStep),sideAfter:+c.sideAfter||0,sideLabel:String(c.sideLabel||'')}});
-  state={v:2,name:String(o.name||''),dragon:String(o.dragon||''),plan:{interviews:0,focus:0,set:true},chapters:chs};
-  recount();save();draft.i=state.plan.interviews;draft.f=state.plan.focus;planOpen=false;
+  state={v:2,name:String(o.name||''),dragon:String(o.dragon||''),plan:{template:(o.plan&&['qual','survey','mixed'].indexOf(o.plan.template)>-1)?o.plan.template:'qual',interviews:0,focus:0,waves:0,set:true},chapters:chs};
+  recount();save();draft.t=state.plan.template;draft.i=state.plan.interviews;draft.f=state.plan.focus;draft.w=state.plan.waves;planOpen=false;
   $('#nm').value=state.name;$('#dn').value=state.dragon;render();note.textContent='Progress restored.';
  }catch(e){note.textContent='That code did not look right. Paste the full code and try again.'}
 });
