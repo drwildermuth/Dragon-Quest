@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dissertation dragon quest</title>
+<meta name="claude:search" content="A single-player quest map for tracking dissertation milestones after the proposal is approved. The player taps each milestone to tame its dragon, which fires off confetti and grows a pet dragon from egg to golden dragon. Dark fantasy storybook look with a winding trail. Steps can be renamed, reordered and added, and progress saves in the browser. Also known as a dissertation progress tracker or milestone board game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almendra:ital,wght@0,400;0,700;1,400&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one column quest map; nodes alternate left and right of a winding gold trail */
+  --night:#06141b; --deep:#0c2a33; --ember:#ff7a3d; --gold:#f6c453; --jade:#4fd1b5; --parch:#f3e6c8; --ink:#2b1a10;
+  --display:'Almendra',Georgia,'Times New Roman',serif;
+  --body:'Alegreya Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--parch);font-family:var(--body);font-size:18px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--jade);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.wrap{max-width:600px;margin:0 auto;background:linear-gradient(180deg,#06141b 0,#0a222b 30%,#0f3139 70%,#14403f 100%);min-height:100vh;position:relative;overflow:hidden}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main class="wrap">
+
+<style>
+.hero{position:relative;padding:34px 18px 0;text-align:center;background:radial-gradient(120% 70% at 50% 100%,rgba(255,122,61,.22),transparent 60%)}
+.stars{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.stars i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:.7;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25}50%{opacity:.95}}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,9vw,50px);line-height:1.05;margin:0 0 8px;color:var(--parch);text-wrap:balance;text-shadow:0 2px 0 rgba(0,0,0,.4),0 0 26px rgba(246,196,83,.35);position:relative}
+.lede{margin:0 auto;max-width:30ch;font-size:19px;color:#cfd9cf;position:relative;text-wrap:balance}
+.arena{position:relative;height:250px;margin:6px -18px 0}
+.moon{position:absolute;left:50%;top:6px;width:210px;height:210px;margin-left:-105px;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(246,196,83,.30),rgba(246,196,83,.08) 55%,transparent 70%)}
+.mtn{position:absolute;left:0;bottom:0;width:100%;height:120px}
+.dragon{position:absolute;left:50%;bottom:6px;width:300px;height:200px;margin-left:-150px;padding:0;border:0;background:none;cursor:pointer;animation:bob 4.5s ease-in-out infinite}
+.dragon svg{width:100%;height:100%;overflow:visible;display:block}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.dragon.pop{animation:pop .9s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.dragon.egg-wiggle svg{animation:wig 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wig{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-4deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-3deg)}94%{transform:rotate(2deg)}}
+.flame{opacity:0}
+.dragon.fire .flame{animation:breathe 1.7s ease-out}
+@keyframes breathe{0%{opacity:0;transform:scale(.2)}15%{opacity:1;transform:scale(1.1)}35%{opacity:1;transform:scale(.88)}55%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(1.35)}}
+.spark{animation:tw 2.2s ease-in-out infinite}
+.caption{font-family:var(--display);font-size:25px;margin:6px 0 2px;position:relative}
+.caption small{display:block;font-family:var(--body);font-size:16px;color:#a9c0bb;font-style:italic}
+.meter{position:relative;margin:14px 0 4px}
+.track{height:22px;border-radius:12px;background:rgba(0,0,0,.45);border:2px solid rgba(246,196,83,.55);overflow:hidden;position:relative}
+.fill{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#e4573d,#ff7a3d 55%,#ffd36a);transition:width .8s cubic-bezier(.3,1.2,.4,1);box-shadow:0 0 14px rgba(255,122,61,.8)}
+.tick{position:absolute;top:0;bottom:0;width:2px;background:rgba(246,196,83,.5)}
+.meter-text{display:flex;justify-content:space-between;font-size:16px;margin-top:6px;color:#cfd9cf}
+.meter-text b{color:var(--gold);font-weight:700}
+.cheer{margin:10px auto 16px;max-width:34ch;font-size:19px;font-style:italic;color:var(--parch);text-wrap:balance}
+.names{display:flex;gap:10px;padding:14px 0 22px;text-align:left}
+.names label{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;font-size:14px;letter-spacing:.04em;text-transform:uppercase;color:#a9c0bb}
+.names input{width:100%;background:rgba(0,0,0,.35);border:1.5px solid rgba(246,196,83,.4);border-radius:10px;padding:9px 11px;font-size:18px;text-transform:none;letter-spacing:0;color:var(--parch)}
+.names input::placeholder{color:#6f8a87}
+</style>
+<header class="hero">
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <h1>Dissertation Dragon Quest</h1>
+  <p class="lede">Your proposal is approved. Now tame each dragon between you and the defense.</p>
+  <div class="arena">
+    <div class="moon" aria-hidden="true"></div>
+    <svg class="mtn" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 120 L0 70 L60 38 L110 66 L170 22 L240 76 L300 44 L360 84 L430 30 L500 72 L550 46 L600 70 L600 120 Z" fill="#0b2630"/>
+      <path d="M0 120 L0 94 L80 70 L150 96 L230 64 L310 98 L390 72 L470 100 L540 76 L600 94 L600 120 Z" fill="#0d3038"/>
+    </svg>
+    <button class="dragon" id="dragon" type="button" aria-label="Make your dragon breathe fire"></button>
+  </div>
+  <p class="caption" id="caption"></p>
+  <div class="meter">
+    <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div><span class="tick" style="left:33.3%"></span><span class="tick" style="left:66.6%"></span></div>
+    <div class="meter-text"><span id="count"></span><b id="pct"></b></div>
+  </div>
+  <p class="cheer" id="cheer"></p>
+  <div class="names">
+    <label for="nm">Your name<input id="nm" maxlength="30" placeholder="Brave adventurer" autocomplete="off"></label>
+    <label for="dn">Dragon's name<input id="dn" maxlength="24" placeholder="Ember" autocomplete="off"></label>
+  </div>
+</header>
+
+<style>
+.map{position:relative;padding:8px 12px 20px}
+.trail{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:visible}
+.tb{fill:none;stroke:rgba(246,196,83,.35);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 11}
+.tl{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(246,196,83,.9))}
+.step{position:relative;z-index:1;min-height:128px;display:flex;align-items:center}
+.node{position:absolute;top:50%;left:26%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;border:3px solid var(--gold);background:radial-gradient(circle at 35% 28%,#1d4a52,#0b242c 70%);color:var(--parch);font-family:var(--display);font-size:25px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 6px 16px rgba(0,0,0,.5),inset 0 0 0 4px rgba(0,0,0,.25);transition:transform .15s}
+.step.right .node{left:74%}
+.node:hover:not(:disabled){transform:scale(1.07)}
+.node:active:not(:disabled){transform:scale(.94)}
+.node:disabled{cursor:default}
+.node svg{width:36px;height:36px}
+.step.done .node{background:radial-gradient(circle at 35% 28%,#fff0b8,#f6c453 55%,#c98a12);color:var(--ink);border-color:#fff0b8;box-shadow:0 0 22px rgba(246,196,83,.75),0 6px 16px rgba(0,0,0,.5)}
+.step.next .node::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--ember);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{transform:scale(.85);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.step.final .node{width:78px;height:78px;margin:-39px 0 0 -39px;border-width:4px}
+.start-node{cursor:default!important;background:radial-gradient(circle at 35% 28%,#fff0b8,#f6c453 55%,#c98a12)!important;border-color:#fff0b8!important}
+.card{margin:0 4px 0 calc(26% + 34px + 14px);flex:1;min-width:0;padding:12px 14px 13px;border-radius:14px;border:1.5px solid rgba(246,196,83,.35);background:rgba(255,255,255,.05);backdrop-filter:blur(2px);transition:background .4s,color .4s}
+.step.right .card{margin:0 calc(26% + 34px + 14px) 0 4px}
+.card h3{margin:0;font-size:19px;line-height:1.2;font-weight:700}
+.card p{margin:3px 0 0;font-size:16px;font-style:italic;color:#a9c0bb}
+.card .when{display:block;margin-top:6px;font-size:14px;font-style:normal;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8a4a12}
+.step.done .card{background:var(--parch);color:var(--ink);border-color:#fff0b8;box-shadow:0 0 24px rgba(246,196,83,.25)}
+.step.done .card p{color:#5a4228}
+.step.next .card{border-color:var(--ember);background:rgba(255,122,61,.1)}
+.tag{display:inline-block;margin-bottom:4px;padding:1px 9px;border-radius:20px;background:var(--ember);color:#2a0e02;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.t-edit{width:100%;background:rgba(0,0,0,.4);border:1.5px solid var(--gold);border-radius:8px;padding:7px 9px;font-size:17px;color:var(--parch)}
+.tools{display:flex;gap:6px;margin-top:8px}
+.tools button{flex:0 0 auto;min-width:40px;height:36px;border-radius:8px;border:1.5px solid rgba(246,196,83,.5);background:rgba(0,0,0,.3);cursor:pointer;font-size:17px}
+.tools button:hover{background:rgba(246,196,83,.2)}
+.tools .del{margin-left:auto;border-color:#e4573d;color:#ff9a8a}
+.addrow{position:relative;z-index:1;display:flex;gap:8px;padding:6px 4px 10px}
+.addrow input{flex:1;min-width:0;background:rgba(0,0,0,.4);border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:17px}
+.btn{border:2px solid var(--gold);background:rgba(246,196,83,.12);color:var(--parch);border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer}
+.btn:hover{background:rgba(246,196,83,.28)}
+.btn.warn{border-color:#e4573d;color:#ffb3a5}
+</style>
+<section class="map" id="map" aria-label="Quest map"></section>
+
+<style>
+.foot{padding:12px 18px 56px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;border-top:1px solid rgba(246,196,83,.2);margin-top:6px}
+.foot .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.foot details{width:100%;max-width:440px;text-align:left;font-size:16px;color:#cfd9cf}
+.foot summary{cursor:pointer;text-align:center;color:var(--gold)}
+.foot textarea{width:100%;margin:10px 0 8px;min-height:84px;background:rgba(0,0,0,.4);color:var(--parch);border:1.5px solid rgba(246,196,83,.4);border-radius:10px;padding:9px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace}
+.foot .note{margin:6px 0 0;font-size:15px;color:#a9c0bb;min-height:1.3em}
+.fine{margin:0;font-size:15px;color:#7f9a96;max-width:36ch}
+#toast{position:fixed;left:50%;bottom:18px;z-index:60;width:calc(100% - 28px);max-width:440px;transform:translate(-50%,160%);transition:transform .45s cubic-bezier(.2,1.3,.4,1);background:var(--parch);color:var(--ink);border:3px solid var(--gold);border-radius:16px;padding:12px 16px;box-shadow:0 12px 40px rgba(0,0,0,.6),0 0 28px rgba(246,196,83,.5);display:flex;flex-direction:column;gap:2px}
+#toast.show{transform:translate(-50%,0)}
+#toast strong{font-family:var(--display);font-size:21px;line-height:1.15}
+#toast span{font-size:17px}
+</style>
+<footer class="foot">
+  <div class="row">
+    <button class="btn" id="editBtn" type="button">Customize steps</button>
+    <button class="btn warn" id="resetBtn" type="button">Start over</button>
+  </div>
+  <details>
+    <summary>Back up or restore your progress</summary>
+    <textarea id="bk" aria-label="Progress code" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" id="copyBtn" type="button">Copy progress code</button>
+      <button class="btn" id="restoreBtn" type="button">Restore from code</button>
+    </div>
+    <p class="note" id="bkNote" role="status"></p>
+  </details>
+  <p class="fine">Your progress is saved in this browser on this device. Copy the progress code if you want a backup or want to move to another device.</p>
+</footer>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='dragonquest.v1';
+var $=function(s){return document.querySelector(s)};
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var DEFAULTS=[
+ ['Submit the IRB application','The Gatekeeper Dragon stirs.'],
+ ['Receive IRB approval','The Gatekeeper bows and lets you pass.'],
+ ['Begin recruiting participants','Scout dragons fly out across the realm.'],
+ ['Start data collection','The great hunt begins.'],
+ ['Finish data collection','The hoard is gathered.'],
+ ['Complete the data analysis','You read the ancient runes.'],
+ ['Draft the results chapter','The Chronicle of Findings takes shape.'],
+ ['Draft the discussion chapter','Meaning rises from the embers.'],
+ ['Finish a complete draft','All the pages in one place at last.'],
+ ['Send the full draft to your chair','The Elder Dragon reads your scrolls.'],
+ ['Finish your chair’s revisions','Scales polished, edges smoothed.'],
+ ['Committee approves the defense','The Council of Dragons nods.'],
+ ['Schedule the defense','A date is carved in stone.'],
+ ['Pass the defense','The great dragon is tamed.'],
+ ['Submit the final dissertation','The realm crowns a Doctor.']
+];
+function fresh(){return {name:'',dragon:'',steps:DEFAULTS.map(function(d){return {id:uid(),title:d[0],flavor:d[1],done:null}})}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.steps)&&s.steps.length)return s}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var state=load(), editing=false;
+
+/* ---------- dragons ---------- */
+function eggSVG(){
+ return '<svg viewBox="-50 0 300 200" role="img" aria-label="A dragon egg in a nest">'+
+ '<defs><radialGradient id="eg" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#8ff0d8"/><stop offset=".55" stop-color="#2fae9b"/><stop offset="1" stop-color="#14625f"/></radialGradient></defs>'+
+ '<ellipse cx="120" cy="184" rx="86" ry="9" fill="rgba(0,0,0,.35)"/>'+
+ '<g class="eggbody"><path d="M120 24 C 162 24 186 92 186 128 C 186 164 156 184 120 184 C 84 184 54 164 54 128 C 54 92 78 24 120 24 Z" fill="url(#eg)" stroke="#0d4a4a" stroke-width="3"/>'+
+ '<g fill="#f6c453" opacity=".9"><circle cx="100" cy="96" r="9"/><circle cx="142" cy="120" r="12"/><circle cx="92" cy="146" r="7"/><circle cx="130" cy="72" r="5"/><circle cx="152" cy="152" r="6"/></g>'+
+ '<g fill="none" stroke="#0d4a4a" stroke-width="2" opacity=".35"><path d="M70 120 q10 -8 20 0 q10 -8 20 0 q10 -8 20 0"/><path d="M80 164 q10 -8 20 0 q10 -8 20 0 q10 -8 20 0"/></g>'+
+ '<ellipse cx="96" cy="64" rx="12" ry="24" fill="#fff" opacity=".28" transform="rotate(14 96 64)"/></g>'+
+ '<path d="M44 170 C 70 152 170 152 196 170 C 200 184 176 192 120 192 C 64 192 40 184 44 170 Z" fill="#8a6238" stroke="#5c3d1f" stroke-width="3"/>'+
+ '<path d="M52 172 Q 80 164 108 176 M126 176 Q 156 164 188 172 M70 184 Q 120 174 170 184" stroke="#c19558" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+ '</svg>';
+}
+function dragonSVG(st){
+ if(st==='egg')return eggSVG();
+ var gold=st==='golden';
+ var C=gold?{b:'#f2b632',d:'#c98a12',bel:'#fff0b8',w:'#d9851a',m:'#f9d56e',h:'#fff6d6'}:{b:'#e4573d',d:'#b23a2c',bel:'#f8dca4',w:'#7f2a4c',m:'#b83f5c',h:'#f5e6bd'};
+ var sc={hatchling:.62,young:.82,mighty:1,golden:1}[st];
+ var ws={hatchling:.4,young:.72,mighty:1,golden:1.1}[st];
+ var hs=st==='hatchling'?1.3:st==='young'?1.12:1;
+ var spines='';[[96,91],[112,88],[128,91],[144,98],[156,111]].forEach(function(p){spines+='M'+(p[0]-6)+' '+(p[1]+4)+' L'+p[0]+' '+(p[1]-9)+' L'+(p[0]+6)+' '+(p[1]+4)+'Z '});
+ var hoard='';
+ if(gold){
+  hoard='<g><ellipse cx="120" cy="184" rx="96" ry="14" fill="#c98a12"/>';
+  [[46,180],[66,186],[88,190],[150,190],[176,184],[196,178],[110,192],[130,190]].forEach(function(c){hoard+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="8" fill="#f6c453" stroke="#a8700e" stroke-width="2"/>'});
+  hoard+='<circle cx="60" cy="172" r="6" fill="#4fd1b5" stroke="#136b61" stroke-width="2"/><circle cx="184" cy="168" r="6" fill="#ff7a3d" stroke="#8a2f0c" stroke-width="2"/></g>';
+ }
+ var crown=gold?'<path d="M36 46 L 38 24 L 47 36 L 54 18 L 61 36 L 70 24 L 70 48 Z" fill="#fff0b8" stroke="#a8700e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="54" cy="36" r="3.2" fill="#e4573d"/>':'';
+ var sparkle=gold?'<g fill="#fff6d6"><path class="spark" d="M-20 40 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/><path class="spark" style="animation-delay:.7s" d="M236 50 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/><path class="spark" style="animation-delay:1.3s" d="M200 8 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/><path class="spark" style="animation-delay:1.9s" d="M10 100 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2z"/></g>':'';
+ return '<svg viewBox="-50 0 300 200" role="img" aria-label="Your dragon">'+
+ '<ellipse cx="120" cy="186" rx="'+(gold?96:70)+'" ry="7" fill="rgba(0,0,0,.35)"/>'+hoard+
+ '<g transform="translate(120 183) scale('+sc+') translate(-120 -183)">'+
+  '<g transform="translate(125 100) scale('+ws+') translate(-125 -100)">'+
+   '<path d="M122 102 C 128 62 148 32 176 12 C 174 36 182 48 194 52 C 190 66 198 76 212 80 C 190 86 164 100 140 114 Z" fill="'+C.m+'" stroke="'+C.w+'" stroke-width="3" stroke-linejoin="round"/>'+
+   '<path d="M122 102 L176 12 M126 104 L194 52 M130 108 L212 80" stroke="'+C.w+'" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>'+
+  '<path d="M148 130 C 190 148 222 138 226 104" stroke="'+C.b+'" stroke-width="16" fill="none" stroke-linecap="round"/>'+
+  '<path d="M226 104 L 213 93 L 232 84 L 242 100 Z" fill="'+C.d+'" stroke="'+C.d+'" stroke-width="2" stroke-linejoin="round"/>'+
+  '<path d="'+spines+'" fill="'+C.d+'"/>'+
+  '<ellipse cx="141" cy="156" rx="18" ry="21" fill="'+C.b+'"/><ellipse cx="146" cy="177" rx="20" ry="7" fill="'+C.d+'"/>'+
+  '<ellipse cx="112" cy="125" rx="48" ry="36" fill="'+C.b+'"/>'+
+  '<ellipse cx="96" cy="142" rx="31" ry="19" fill="'+C.bel+'"/>'+
+  '<path d="M78 138 q18 5 36 0 M76 147 q20 5 40 0" stroke="'+C.d+'" stroke-width="2" opacity=".28" fill="none" stroke-linecap="round"/>'+
+  '<ellipse cx="84" cy="158" rx="13" ry="19" fill="'+C.b+'"/><ellipse cx="80" cy="177" rx="18" ry="7" fill="'+C.d+'"/>'+
+  '<g fill="'+C.h+'"><circle cx="66" cy="177" r="2.6"/><circle cx="74" cy="181" r="2.6"/><circle cx="62" cy="171" r="2.2" opacity="0"/></g>'+
+  '<path d="M88 108 C 74 96 68 84 62 72" stroke="'+C.b+'" stroke-width="28" fill="none" stroke-linecap="round"/>'+
+  '<g transform="translate(50 62) scale('+hs+') translate(-50 -62)">'+
+   '<path d="M70 56 L 90 48 L 80 68 Z" fill="'+C.m+'" stroke="'+C.w+'" stroke-width="2" stroke-linejoin="round"/>'+
+   '<path d="M58 44 L 74 18 L 72 48 Z" fill="'+C.h+'"/><path d="M46 43 L 44 18 L 58 42 Z" fill="'+C.h+'"/>'+
+   '<ellipse cx="52" cy="62" rx="25" ry="20" fill="'+C.b+'"/>'+
+   '<ellipse cx="30" cy="70" rx="19" ry="13" fill="'+C.b+'"/>'+
+   '<path d="M13 75 Q 30 83 48 73" stroke="'+C.d+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'+
+   '<circle cx="17" cy="66" r="2.2" fill="'+C.d+'"/>'+
+   '<circle cx="57" cy="73" r="6" fill="#ff9a8a" opacity=".45"/>'+
+   '<circle cx="52" cy="56" r="7.6" fill="#fff"/><circle cx="50" cy="57" r="4.6" fill="#1b1020"/><circle cx="48.4" cy="55.2" r="1.7" fill="#fff"/>'+
+   '<path d="M43 48 Q 52 43 61 49" stroke="'+C.d+'" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+   crown+
+   '<g transform="translate(14 72)"><g class="flame"><path d="M0 0 C -14 -13 -30 -6 -44 -15 C -38 0 -40 10 -54 17 C -34 17 -14 15 0 7 Z" fill="#ff7a3d"/><path d="M0 2 C -10 -5 -22 0 -32 -5 C -28 4 -30 8 -38 12 C -22 12 -10 10 0 5 Z" fill="#ffd36a"/></g></g>'+
+  '</g>'+
+ '</g>'+sparkle+'</svg>';
+}
+
+var STAGES={egg:'Dragon egg',hatchling:'Hatchling',young:'Young dragon',mighty:'Mighty dragon',golden:'Golden dragon'};
+function doneCount(){return state.steps.filter(function(s){return s.done}).length}
+function stageOf(){var n=state.steps.length,d=doneCount();if(!n||d===0)return'egg';if(d>=n)return'golden';var f=d/n;return f<.34?'hatchling':f<.67?'young':'mighty'}
+function dName(){return (state.dragon||'').trim()||'Ember'}
+function cheerFor(st,d,n){
+ if(st==='egg')return 'Your egg is waiting. Tame your first step and see what happens.';
+ if(st==='golden')return 'Every dragon is tamed. You did this one step at a time.';
+ if(d===n-1)return 'One dragon left. The finish line is right there.';
+ if(st==='hatchling')return 'It hatched! Small steps count, and you have started.';
+ if(st==='young')return 'Look how fast it is growing. So are you.';
+ return 'Wings spread wide. You are well past the hard part.';
+}
+
+/* ---------- render ---------- */
+function renderHero(){
+ var st=stageOf(),n=state.steps.length,d=doneCount(),pct=n?Math.round(d/n*100):0;
+ var dr=$('#dragon');
+ dr.innerHTML=dragonSVG(st);
+ dr.className='dragon'+(st==='egg'?' egg-wiggle':'');
+ $('#fill').style.width=pct+'%';
+ var bar=$('#bar');bar.setAttribute('aria-valuenow',pct);bar.setAttribute('aria-label',d+' of '+n+' steps done');
+ $('#count').textContent=d+' of '+n+' dragons tamed';
+ $('#pct').textContent=pct+'%';
+ var nm=(state.name||'').trim();
+ if(st==='golden'){
+  $('#caption').innerHTML='Quest complete'+'<small>'+esc(dName())+' the Golden Dragon salutes '+(nm?'Dr. '+esc(nm):'the new Doctor')+'.</small>';
+ }else if(st==='egg'){
+  $('#caption').innerHTML=esc(dName())+'’s egg<small>'+(nm?esc(nm)+'’s quest begins':'Your quest begins')+'</small>';
+ }else{
+  $('#caption').innerHTML=esc(dName())+' the '+STAGES[st]+'<small>'+(nm?esc(nm)+'’s quest':'Your quest')+'</small>';
+ }
+ $('#cheer').textContent=cheerFor(st,d,n);
+}
+var CHECK='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 19 L15 26 L29 10" fill="none" stroke="#2b1a10" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var FLAG='<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M10 32 V6" stroke="#2b1a10" stroke-width="3.5" stroke-linecap="round"/><path d="M10 7 L29 12 L10 19 Z" fill="#e4573d" stroke="#2b1a10" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+function fmt(iso){try{return new Date(iso).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}catch(e){return''}}
+function renderMap(){
+ var map=$('#map'),steps=state.steps,next=steps.findIndex(function(s){return !s.done});
+ var h='<svg class="trail" id="trail" aria-hidden="true"></svg>';
+ h+='<div class="step done start"><div class="node start-node" aria-hidden="true">'+FLAG+'</div><div class="card"><h3>Proposal approved</h3><p>Where the quest begins.</p></div></div>';
+ steps.forEach(function(s,i){
+  var cls='step '+(i%2===0?'right':'left')+(s.done?' done':'')+(i===next&&!editing?' next':'')+(i===steps.length-1?' final':'');
+  var label=(s.done?'Undo: ':'Mark done: ')+s.title;
+  h+='<div class="step'+cls.slice(4)+'" data-id="'+s.id+'">';
+  h+='<button type="button" class="node" data-act="toggle" data-id="'+s.id+'" aria-pressed="'+(s.done?'true':'false')+'" aria-label="'+esc(label)+'"'+(editing?' disabled':'')+'>'+(s.done?CHECK:(i+1))+'</button>';
+  h+='<div class="card">';
+  if(editing){
+   h+='<input class="t-edit" data-id="'+s.id+'" value="'+esc(s.title)+'" maxlength="80" aria-label="Step '+(i+1)+' name">';
+   h+='<div class="tools"><button type="button" data-act="up" data-id="'+s.id+'" aria-label="Move up"'+(i===0?' disabled':'')+'>↑</button><button type="button" data-act="down" data-id="'+s.id+'" aria-label="Move down"'+(i===steps.length-1?' disabled':'')+'>↓</button><button type="button" class="del" data-act="del" data-id="'+s.id+'" aria-label="Remove step">Remove</button></div>';
+  }else{
+   if(i===next)h+='<span class="tag">Next quest</span>';
+   h+='<h3>'+esc(s.title)+'</h3>';
+   h+='<p>'+esc(s.flavor||'A new dragon stirs.')+'</p>';
+   if(s.done)h+='<span class="when">Tamed '+esc(fmt(s.done))+'</span>';
+  }
+  h+='</div></div>';
+ });
+ if(editing)h+='<div class="addrow"><input id="addIn" maxlength="80" placeholder="Add your own step, like “Transcribe interviews”" aria-label="New step name"><button type="button" class="btn" id="addBtn">Add</button></div>';
+ map.innerHTML=h;
+ drawTrail();
+}
+function drawTrail(){
+ var map=$('#map'),svg=$('#trail');if(!svg)return;
+ var mr=map.getBoundingClientRect();
+ var nodes=[].slice.call(map.querySelectorAll('.node'));
+ var pts=nodes.map(function(nd){var r=nd.getBoundingClientRect();return{x:r.left-mr.left+r.width/2,y:r.top-mr.top+r.height/2}});
+ svg.setAttribute('viewBox','0 0 '+mr.width+' '+mr.height);
+ var base='',lit='';
+ for(var i=1;i<pts.length;i++){
+  var a=pts[i-1],b=pts[i],my=(a.y+b.y)/2;
+  var seg='M'+a.x+' '+a.y+' C '+a.x+' '+my+', '+b.x+' '+my+', '+b.x+' '+b.y;
+  base+='<path class="tb" d="'+seg+'"/>';
+  var prevDone=i-1===0?true:!!state.steps[i-2].done;
+  if(prevDone&&state.steps[i-1].done)lit+='<path class="tl" d="'+seg+'"/>';
+ }
+ svg.innerHTML=base+lit;
+}
+function render(){renderHero();renderMap()}
+
+/* ---------- confetti ---------- */
+var cv=$('#confetti'),ctx=cv.getContext('2d'),parts=[],raf=0;
+function sizeCv(){var d=window.devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+sizeCv();
+var COLS=['#f6c453','#ff7a3d','#4fd1b5','#f3e6c8','#e4573d','#ffd98a','#8be0cf'];
+function rnd(a,b){return a+Math.random()*(b-a)}
+function burst(x,y,n,pow){
+ if(reduce)return;
+ for(var i=0;i<n;i++){
+  var a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.5,sp=pow*(.35+Math.random()*.9);
+  parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,w:rnd(6,12),h:rnd(4,8),rot:rnd(0,6.3),vr:rnd(-.3,.3),c:COLS[(Math.random()*COLS.length)|0],sh:(Math.random()*3)|0,life:0,max:rnd(110,190),seed:rnd(0,6)});
+ }
+ kick();
+}
+function rain(n){
+ if(reduce)return;
+ for(var i=0;i<n;i++){
+  parts.push({x:rnd(0,innerWidth),y:rnd(-80,-10),vx:rnd(-1.2,1.2),vy:rnd(2,5),w:rnd(6,12),h:rnd(4,8),rot:rnd(0,6.3),vr:rnd(-.2,.2),c:COLS[(Math.random()*COLS.length)|0],sh:(Math.random()*3)|0,life:0,max:rnd(150,260),seed:rnd(0,6),rainy:1});
+ }
+ kick();
+}
+function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(){
+ ctx.clearRect(0,0,innerWidth,innerHeight);
+ parts=parts.filter(function(p){
+  p.vx*=.985;p.vy+=p.rainy?.06:.3;if(p.vy>9)p.vy=9;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life++;
+  if(p.life>p.max||p.y>innerHeight+30)return false;
+  var al=1-Math.max(0,(p.life-p.max*.65)/(p.max*.35));
+  ctx.save();ctx.globalAlpha=al;ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+  var fl=Math.cos(p.life*.2+p.seed);ctx.scale(1,Math.abs(fl)*.8+.2);ctx.fillStyle=p.c;
+  if(p.sh===0)ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+  else if(p.sh===1){ctx.beginPath();ctx.moveTo(0,-p.w/1.5);ctx.lineTo(p.w/2,0);ctx.lineTo(0,p.w/1.5);ctx.lineTo(-p.w/2,0);ctx.closePath();ctx.fill()}
+  else{ctx.beginPath();ctx.arc(0,0,p.h/1.6,0,6.3);ctx.fill()}
+  ctx.restore();return true;
+ });
+ raf=parts.length?requestAnimationFrame(tick):0;
+ if(!raf)ctx.clearRect(0,0,innerWidth,innerHeight);
+}
+
+/* ---------- celebration ---------- */
+var CHEERS=['One more dragon tamed.','Look at you go.','That is real progress. Be proud of it.','The realm is cheering for you.','Another one down. Take a breath.','You made that happen.','Steady and unstoppable.','That one was not easy, and you did it.'];
+var cheerIx=Math.floor(Math.random()*CHEERS.length);
+var toastT=0;
+function toast(title,msg,ms){
+ var t=$('#toast');t.innerHTML='<strong>'+esc(title)+'</strong><span>'+esc(msg)+'</span>';
+ t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},ms||4200);
+}
+function fire(){
+ var d=$('#dragon');d.classList.remove('fire');void d.offsetWidth;d.classList.add('fire');
+}
+function celebrate(x,y,step,before,after){
+ var n=state.steps.length,d=doneCount();
+ fire();
+ if(d>=n){
+  burst(x,y,120,15);rain(160);
+  for(var k=1;k<9;k++)(function(k){setTimeout(function(){burst(rnd(60,innerWidth-60),rnd(innerHeight*.2,innerHeight*.6),70,13);if(k%2)rain(40)},k*520)})(k);
+  var nm=(state.name||'').trim();
+  toast(nm?'Congratulations, Dr. '+nm+'!':'Congratulations, Doctor!','Every dragon is tamed. '+dName()+' turned to gold for you.',9000);
+  return;
+ }
+ burst(x,y,80,12);
+ if(before!==after){
+  rain(90);
+  var msg=before==='egg'?dName()+' hatched!':dName()+' grew into a '+STAGES[after].toLowerCase()+'!';
+  var dr=$('#dragon');dr.classList.remove('egg-wiggle');dr.classList.add('pop');
+  setTimeout(function(){burst(innerWidth/2,innerHeight*.35,70,12)},320);
+  toast(msg,'You tamed: '+step.title,5200);
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+ }else{
+  cheerIx=(cheerIx+1)%CHEERS.length;
+  toast('Dragon tamed!',CHEERS[cheerIx]+' ('+step.title+')',4200);
+ }
+}
+
+/* ---------- interaction ---------- */
+$('#map').addEventListener('click',function(e){
+ var b=e.target.closest('[data-act]');if(!b)return;
+ var id=b.getAttribute('data-id'),act=b.getAttribute('data-act'),i=state.steps.findIndex(function(s){return s.id===id});
+ if(act==='toggle'&&i>-1){
+  var s=state.steps[i];
+  if(s.done){s.done=null;save();render();return}
+  var r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,before=stageOf();
+  s.done=new Date().toISOString();save();render();celebrate(x,y,s,before,stageOf());
+ }else if(act==='up'&&i>0){state.steps.splice(i-1,0,state.steps.splice(i,1)[0]);save();render()}
+ else if(act==='down'&&i<state.steps.length-1){state.steps.splice(i+1,0,state.steps.splice(i,1)[0]);save();render()}
+ else if(act==='del'&&i>-1){state.steps.splice(i,1);save();render()}
+});
+$('#map').addEventListener('input',function(e){
+ if(e.target.classList.contains('t-edit')){
+  var s=state.steps.find(function(x){return x.id===e.target.getAttribute('data-id')});
+  if(s){s.title=e.target.value;save()}
+ }
+});
+$('#map').addEventListener('click',function(e){
+ if(e.target.id==='addBtn')addStep();
+});
+$('#map').addEventListener('keydown',function(e){
+ if(e.target.id==='addIn'&&e.key==='Enter'){e.preventDefault();addStep()}
+});
+function addStep(){
+ var inp=$('#addIn'),t=inp.value.trim();if(!t){inp.focus();return}
+ state.steps.push({id:uid(),title:t,flavor:'A new dragon stirs.',done:null});
+ save();render();var i2=$('#addIn');if(i2)i2.focus();
+}
+$('#dragon').addEventListener('click',function(){
+ if(stageOf()==='egg'){var d=$('#dragon');d.classList.remove('pop');void d.offsetWidth;d.classList.add('pop');setTimeout(function(){d.classList.add('egg-wiggle')},900);return}
+ fire();var r=$('#dragon').getBoundingClientRect();burst(r.left+r.width*.28,r.top+r.height*.4,40,9);
+});
+$('#nm').value=state.name||'';$('#dn').value=state.dragon||'';
+$('#nm').addEventListener('input',function(e){state.name=e.target.value;save();renderHero()});
+$('#dn').addEventListener('input',function(e){state.dragon=e.target.value;save();renderHero()});
+$('#editBtn').addEventListener('click',function(){
+ editing=!editing;$('#editBtn').textContent=editing?'Done customizing':'Customize steps';render();
+});
+var resetT=0;
+$('#resetBtn').addEventListener('click',function(){
+ var b=$('#resetBtn');
+ if(b.getAttribute('data-arm')){
+  clearTimeout(resetT);b.removeAttribute('data-arm');b.textContent='Start over';
+  state.steps.forEach(function(s){s.done=null});save();render();return;
+ }
+ b.setAttribute('data-arm','1');b.textContent='Tap again to clear all progress';
+ resetT=setTimeout(function(){b.removeAttribute('data-arm');b.textContent='Start over'},4000);
+});
+function code(){return JSON.stringify({name:state.name,dragon:state.dragon,steps:state.steps})}
+$('#copyBtn').addEventListener('click',function(){
+ var ta=$('#bk');ta.value=code();ta.focus();ta.select();
+ var note=$('#bkNote');
+ try{navigator.clipboard.writeText(ta.value).then(function(){note.textContent='Copied. Paste it somewhere safe.'},function(){note.textContent='Select the code above and copy it.'})}
+ catch(e){note.textContent='Select the code above and copy it.'}
+});
+$('#restoreBtn').addEventListener('click',function(){
+ var note=$('#bkNote');
+ try{
+  var o=JSON.parse($('#bk').value);
+  if(!o||!Array.isArray(o.steps)||!o.steps.length)throw new Error('x');
+  state={name:String(o.name||''),dragon:String(o.dragon||''),steps:o.steps.map(function(s){return{id:String(s.id||uid()),title:String(s.title||'Untitled step'),flavor:String(s.flavor||'A new dragon stirs.'),done:s.done?String(s.done):null}})};
+  save();$('#nm').value=state.name;$('#dn').value=state.dragon;render();note.textContent='Progress restored.';
+ }catch(e){note.textContent='That code did not look right. Paste the full code and try again.'}
+});
+
+/* ---------- stars + boot ---------- */
+(function(){
+ var h='',i;for(i=0;i<46;i++){h+='<i style="left:'+rnd(1,99).toFixed(1)+'%;top:'+rnd(1,62).toFixed(1)+'%;animation-delay:'+rnd(0,4).toFixed(1)+'s;opacity:'+rnd(.3,.9).toFixed(2)+'"></i>'}
+ $('#stars').innerHTML=h;
+})();
+render();
+var rt=0;
+addEventListener('resize',function(){sizeCv();clearTimeout(rt);rt=setTimeout(drawTrail,80)});
+if(window.ResizeObserver)new ResizeObserver(function(){drawTrail()}).observe($('#map'));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawTrail);
+})();
+</script>
+</body>
+</html>
